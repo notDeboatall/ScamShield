@@ -1,0 +1,17 @@
+{
+ "weights": {
+  "UPI_NAME_VPA_MISMATCH": 35, "UPI_PREFILLED_AMOUNT": 25, "SCAM_LURE_WORDS": 22, "UPI_INVALID_VPA": 30,
+  "URL_BRAND_LOOKALIKE": 40, "URL_IP_HOST": 35, "URL_PUNYCODE": 35, "URL_AT_SIGN": 30,
+  "URL_SUSPICIOUS_TLD": 20, "URL_SHORTENER": 20, "URL_NO_HTTPS": 10,
+  "TEXT_URGENCY": 20, "TEXT_ASKS_OTP_PIN": 40, "TEXT_ASKS_FEE": 30
+ },
+ "lure_words": ["kyc","refund","reward","cashback","lottery","prize","internship fee","registration fee","केवाईसी","इनाम","ପୁରସ୍କାର"],
+ "urgency_words": ["urgent","immediately","today","blocked","suspended","expire","last chance","तुरंत","ବନ୍ଦ"],
+ "otp_pin_words": ["otp","pin","upi pin","mpin","cvv","one time password","ओटीपी","पिन","ଓଟିପି","ପିନ"],
+ "fee_words": ["fee","processing fee","registration fee","internship fee","security deposit","advance deposit","customs fee","release fee","joining fee","शुल्क","जमा","ଫି","ଜମା"],
+ "brands": ["sbi","hdfc","icici","axis","paytm","phonepe","gpay","npci"],
+ "official_domains": ["sbi.co.in","onlinesbi.sbi","hdfcbank.com","icicibank.com","axisbank.com","paytm.com","phonepe.com","npci.org.in","cybercrime.gov.in"],
+ "official_vpas": [],
+ "suspicious_tlds": ["xyz","top","click","tk","ml","buzz","rest"],
+ "shorteners": ["bit.ly","tinyurl.com","cutt.ly","t.co","is.gd"]
+}

@@ -1,0 +1,89 @@
+"""FastAPI request and response schemas for ScamShield."""
+
+from datetime import datetime
+from enum import Enum
+
+from pydantic import BaseModel, Field, field_validator
+
+
+class InputType(str, Enum):
+    UPI_QR = "upi_qr"
+    URL = "url"
+    TEXT = "text"
+
+
+class Language(str, Enum):
+    EN = "en"
+    HI = "hi"
+    OR = "or"
+
+
+class Severity(str, Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+
+
+class ExplanationSource(str, Enum):
+    TEMPLATE = "template"
+    TEMPLATE_FALLBACK = "template_fallback"
+    GEMINI = "gemini"
+    GEMINI_CACHED = "gemini_cached"
+
+
+class AnalyzeRequest(BaseModel):
+    raw_input: str = Field(..., min_length=1, max_length=2000)
+    input_type: InputType
+    language: Language = Language.EN
+    use_ai: bool = False
+
+    @field_validator("raw_input")
+    @classmethod
+    def reject_whitespace_only(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("raw_input must not be empty or whitespace-only")
+        return value
+
+
+class FlagSchema(BaseModel):
+    code: str
+    severity: Severity
+    weight: int
+    title: str
+
+
+class ExplanationSchema(BaseModel):
+    source: ExplanationSource
+    language: Language
+    summary: str
+    do_not_do: list[str]
+    next_steps: list[str]
+
+
+class AnalyzeResponse(BaseModel):
+    scan_id: int
+    risk_score: int = Field(..., ge=0, le=100)
+    verdict: str
+    flags: list[FlagSchema]
+    explanation: ExplanationSchema
+    latency_ms: float = Field(..., ge=0)
+
+
+class HealthResponse(BaseModel):
+    status: str = "ok"
+
+
+class SampleItem(BaseModel):
+    id: str
+    title: str
+    input_type: InputType
+    raw_input: str
+
+
+class HistoryItem(BaseModel):
+    scan_id: int
+    input_type: InputType
+    risk_score: int = Field(..., ge=0, le=100)
+    verdict: str
+    flags: list[FlagSchema]
+    created_at: datetime
