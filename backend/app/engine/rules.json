@@ -8,6 +8,18 @@
  "lure_words": ["kyc","refund","reward","cashback","lottery","prize","internship fee","registration fee","केवाईसी","इनाम","ପୁରସ୍କାର"],
  "urgency_words": ["urgent","immediately","today","blocked","suspended","expire","last chance","तुरंत","ବନ୍ଦ"],
  "otp_pin_words": ["otp","pin","upi pin","mpin","cvv","one time password","ओटीपी","पिन","ଓଟିପି","ପିନ"],
+ "otp_request_words": [
+  "share","send","tell","give","enter","verify","confirm","provide","forward","submit","type","input","reply","read out","what is your","what's your","whats your",
+  "bhejo","bhejein","bhejna","bhej","batao","bataiye","bataye","batayein","batana","bata","dedo","de do","dijiye","dena","daalo","dalo","daalein","bolo","boliye","kya hai",
+  "भेजें","भेजो","भेजिए","भेज","बताएं","बताएँ","बताओ","बताइए","बता","दें","दीजिए","दर्ज","डालें","डालो","जमा","सत्यापित","साझा","शेयर","फॉरवर्ड","क्या है","कहें",
+  "ପଠାନ୍ତୁ","ପଠାଅ","କୁହନ୍ତୁ","କୁହ","ଦିଅନ୍ତୁ","ଦିଅ","ଦାଖଲ","ଜମା","ଏଣ୍ଟର","ଲେଖନ୍ତୁ","ଭେରିଫାଇ","ଯାଞ୍ଚ","ସେୟାର","ସେୟାର୍","ଫରୱାର୍ଡ","କଣ","କ'ଣ"
+ ],
+ "otp_negation_words": [
+  "do not","don't","dont","never","not","cannot","can't","cant","refrain","neither","nobody","no one","without","won't","shouldn't","mustn't","should not","must not",
+  "mat","nahi","nahin","na","mana",
+  "न","ना","नहीं","मत",
+  "ନାହିଁ","ନାହି","ନୁହେଁ","ମନା","ନା","ନ"
+ ],
  "fee_words": ["fee","processing fee","registration fee","internship fee","security deposit","advance deposit","customs fee","release fee","joining fee","शुल्क","जमा","ଫି","ଜମା"],
  "brands": ["sbi","hdfc","icici","axis","paytm","phonepe","gpay","npci"],
  "official_domains": ["sbi.co.in","onlinesbi.sbi","hdfcbank.com","icicibank.com","axisbank.com","paytm.com","phonepe.com","npci.org.in","cybercrime.gov.in"],

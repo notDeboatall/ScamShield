@@ -16,6 +16,43 @@ _BARE_IP_URL_RE = re.compile(
     r"(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?(?:/[^\s<>\"'\]\)]+)"
 )
 _TRAILING_PUNCT = ".,;!?"
+_OTP_CLAUSE_SPLIT_RE = re.compile(
+    r"[.,;!?:\r\n।॥]+|(?<![a-z0-9])(?:but|lekin)(?![a-z0-9])|(?<![\u0900-\u0963\u0966-\u097F])लेकिन(?![\u0900-\u0963\u0966-\u097F])|(?<![\u0B00-\u0B7F])କିନ୍ତୁ(?![\u0B00-\u0B7F])",
+    re.IGNORECASE,
+)
+
+
+def _matches_exact_any(text_lower: str, words: list[str]) -> bool:
+    for word in words:
+        w = word.lower().strip()
+        if not w:
+            continue
+        if w.isascii():
+            pattern = rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])"
+        elif any("\u0900" <= ch <= "\u097F" for ch in w):
+            pattern = rf"(?<![\u0900-\u0963\u0966-\u097F]){re.escape(w)}(?![\u0900-\u0963\u0966-\u097F])"
+        elif any("\u0B00" <= ch <= "\u0B7F" for ch in w):
+            pattern = rf"(?<![\u0B00-\u0B7F]){re.escape(w)}(?![\u0B00-\u0B7F])"
+        else:
+            pattern = re.escape(w)
+        if re.search(pattern, text_lower):
+            return True
+    return False
+
+
+def _asks_for_otp_pin(text_lower: str, rules: dict) -> bool:
+    if not _matches_any(text_lower, rules.get("otp_pin_words", [])):
+        return False
+    normalized_text = text_lower.replace("\u2019", "'")
+    request_words = rules.get("otp_request_words", [])
+    negation_words = rules.get("otp_negation_words", [])
+    for clause in _OTP_CLAUSE_SPLIT_RE.split(normalized_text):
+        part = clause.strip()
+        if not part:
+            continue
+        if _matches_exact_any(part, request_words) and not _matches_exact_any(part, negation_words):
+            return True
+    return False
 
 
 def _matches_any(text_lower: str, words: list[str]) -> bool:
@@ -133,7 +170,7 @@ def inspect_text(text: str, rules: dict) -> list[str]:
         flags.append("TEXT_URGENCY")
     if _matches_any(text_for_keywords, rules.get("lure_words", [])):
         flags.append("SCAM_LURE_WORDS")
-    if _matches_any(text_for_keywords, rules.get("otp_pin_words", [])):
+    if _asks_for_otp_pin(text_for_keywords, rules):
         flags.append("TEXT_ASKS_OTP_PIN")
     if _matches_any(text_for_keywords, rules.get("fee_words", [])):
         flags.append("TEXT_ASKS_FEE")
