@@ -107,6 +107,7 @@ export function buildHighlightSegments(
 
   const ranges: CoveredRange[] = [];
   flags.forEach((flag, idx) => {
+    if (flag.code === "COMBO_HIGH_RISK") return;
     const num = idx + 1;
     const matches = flag.matches ?? [];
     for (const m of matches) {

@@ -158,6 +158,46 @@ const EN_FLAGS: Record<string, FlagCopy> = {
     title: "Asks for a fee",
     detail: "Verify before paying anything.",
   },
+  URL_HOMOGRAPH: {
+    title: "Look-alike mixed letters",
+    detail: "This web address mixes letters from different scripts to imitate a real site.",
+  },
+  URL_BRAND_TYPOSQUAT: {
+    title: "Misspelled brand address",
+    detail: "This address closely copies a known brand using swapped or mistyped letters.",
+  },
+  TEXT_DIGITAL_ARREST: {
+    title: "Digital arrest threat",
+    detail: "Police, CBI, and courts never arrest or question people over video calls.",
+  },
+  TEXT_SCREEN_SHARE: {
+    title: "Asks for screen-sharing app",
+    detail: "Do not install remote-access apps or share a screen code with strangers.",
+  },
+  UPI_COLLECT_RECEIVE_TRAP: {
+    title: "PIN or QR trap to receive money",
+    detail: "You never need to enter your UPI PIN or scan a QR code to receive money.",
+  },
+  TEXT_TASK_JOB_SCAM: {
+    title: "Task-based job bait",
+    detail: "Genuine employers do not ask for prepaid deposits or paid review tasks.",
+  },
+  TEXT_UTILITY_THREAT: {
+    title: "Power disconnection threat",
+    detail: "Check your bill only in the official electricity provider app or website.",
+  },
+  TEXT_PARCEL_CUSTOMS: {
+    title: "Fake parcel or customs hold",
+    detail: "Verify shipment status directly with the official courier website.",
+  },
+  TEXT_LOAN_SCAM: {
+    title: "Instant loan fee trap",
+    detail: "Be cautious of loan offers promising easy approval for an advance fee.",
+  },
+  COMBO_HIGH_RISK: {
+    title: "Multiple warning signs combined",
+    detail: "Several high-pressure tactics appear together, which is typical of scams.",
+  },
 };
 
 const HI_FLAGS: Record<string, FlagCopy> = {
@@ -217,6 +257,46 @@ const HI_FLAGS: Record<string, FlagCopy> = {
     title: "शुल्क माँग रहा है",
     detail: "कुछ भी देने से पहले पूरी जाँच करें।",
   },
+  URL_HOMOGRAPH: {
+    title: "नकल करने वाले मिले-जुले अक्षर",
+    detail: "यह वेब पता असली साइट की नकल करने के लिए अलग-अलग लिपियों के अक्षर मिलाता है।",
+  },
+  URL_BRAND_TYPOSQUAT: {
+    title: "ब्रांड नाम की गलत वर्तनी",
+    detail: "यह पता बदले हुए या गलत अक्षरों से किसी जाने-माने ब्रांड की नकल करता है।",
+  },
+  TEXT_DIGITAL_ARREST: {
+    title: "डिजिटल अरेस्ट की धमकी",
+    detail: "पुलिस, CBI या अदालत कभी वीडियो कॉल पर गिरफ्तारी या पूछताछ नहीं करती।",
+  },
+  TEXT_SCREEN_SHARE: {
+    title: "स्क्रीन-शेयरिंग ऐप की माँग",
+    detail: "अनजान लोगों के कहने पर रिमोट-एक्सेस ऐप इंस्टॉल न करें और कोड साझा न करें।",
+  },
+  UPI_COLLECT_RECEIVE_TRAP: {
+    title: "पैसे पाने के लिए PIN या QR जाल",
+    detail: "पैसे पाने के लिए कभी भी UPI PIN डालने या QR कोड स्कैन करने की ज़रूरत नहीं होती।",
+  },
+  TEXT_TASK_JOB_SCAM: {
+    title: "टास्क वाली नौकरी का झांसा",
+    detail: "असली कंपनियाँ काम देने के लिए पहले पैसे या प्रीपेड टास्क नहीं माँगतीं।",
+  },
+  TEXT_UTILITY_THREAT: {
+    title: "बिजली काटने की धमकी",
+    detail: "अपना बिल केवल आधिकारिक बिजली विभाग के ऐप या वेबसाइट पर जाँचें।",
+  },
+  TEXT_PARCEL_CUSTOMS: {
+    title: "नकली पार्सल या कस्टम रोक",
+    detail: "पार्सल की स्थिति सीधे आधिकारिक कूरियर वेबसाइट पर जाँचें।",
+  },
+  TEXT_LOAN_SCAM: {
+    title: "तुरंत लोन शुल्क का जाल",
+    detail: "पहले शुल्क लेकर तुरंत लोन देने के वादों से सावधान रहें।",
+  },
+  COMBO_HIGH_RISK: {
+    title: "एक साथ कई ख़तरनाक संकेत",
+    detail: "यहाँ दबाव बनाने की कई चालें एक साथ हैं, जो अक्सर ठगी में दिखती हैं।",
+  },
 };
 
 const OR_FLAGS: Record<string, FlagCopy> = {
@@ -275,6 +355,46 @@ const OR_FLAGS: Record<string, FlagCopy> = {
   TEXT_ASKS_FEE: {
     title: "ଶୁଳ୍କ ବା ଫି ମାଗୁଛି",
     detail: "କିଛି ଦେବା ପୂର୍ବରୁ ଯାଞ୍ଚ କରନ୍ତୁ।",
+  },
+  URL_HOMOGRAPH: {
+    title: "ନକଲ କରୁଥିବା ମିଶ୍ରିତ ଅକ୍ଷର",
+    detail: "ଏହି ଠିକଣା ଅସଲି ସାଇଟ୍ର ନକଲ ପାଇଁ ଭିନ୍ନ ଲିପିର ଅକ୍ଷର ମିଶାଉଛି।",
+  },
+  URL_BRAND_TYPOSQUAT: {
+    title: "ବ୍ରାଣ୍ଡ ନାମର ଭୁଲ୍ ବନାନ",
+    detail: "ଏହି ଠିକଣା ଅକ୍ଷର ବଦଳାଇ ପରିଚିତ ବ୍ରାଣ୍ଡର ନକଲ କରୁଛି।",
+  },
+  TEXT_DIGITAL_ARREST: {
+    title: "ଡିଜିଟାଲ ଆରେଷ୍ଟ ଧମକ",
+    detail: "ପୋଲିସ୍, CBI ବା ଅଦାଲତ କେବେ ଭିଡିଓ କଲ୍‌ରେ ଗିରଫ ବା ପଚରାଉଚରା କରେ ନାହିଁ।",
+  },
+  TEXT_SCREEN_SHARE: {
+    title: "ସ୍କ୍ରିନ୍-ସେୟାରିଂ ଆପ୍ ମାଗୁଛି",
+    detail: "ଅଜଣା ଲୋକଙ୍କ କଥାରେ ରିମୋଟ୍-ଆକ୍ସେସ୍ ଆପ୍ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ ନାହିଁ କି କୋଡ୍ ଦିଅନ୍ତୁ ନାହିଁ।",
+  },
+  UPI_COLLECT_RECEIVE_TRAP: {
+    title: "ଟଙ୍କା ପାଇବା ପାଇଁ PIN ବା QR ଜାଲ",
+    detail: "ଟଙ୍କା ପାଇବା ପାଇଁ କେବେ UPI PIN ଦେବାକୁ ବା QR କୋଡ୍ ସ୍କାନ୍ କରିବାକୁ ପଡ଼େ ନାହିଁ।",
+  },
+  TEXT_TASK_JOB_SCAM: {
+    title: "ଟାସ୍କ ଚାକିରିର ପ୍ରଲୋଭନ",
+    detail: "ଅସଲି କମ୍ପାନୀ ଚାକିରି ପାଇଁ ଆଗୁଆ ଟଙ୍କା ବା ପ୍ରିପେଡ୍ ଟାସ୍କ ମାଗେ ନାହିଁ।",
+  },
+  TEXT_UTILITY_THREAT: {
+    title: "ବିଦ୍ୟୁତ କାଟିବା ଧମକ",
+    detail: "କେବଳ ଆଧିକାରିକ ବିଦ୍ୟୁତ ବିଭାଗ ଆପ୍ ବା ୱେବସାଇଟ୍‌ରେ ବିଲ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
+  },
+  TEXT_PARCEL_CUSTOMS: {
+    title: "ନକଲି ପାର୍ସଲ ବା କଷ୍ଟମ୍ସ ଅଟକ",
+    detail: "ସିଧାସଳଖ ଆଧିକାରିକ କୁରିଅର୍ ୱେବସାଇଟ୍‌ରେ ପାର୍ସଲ ସ୍ଥିତି ଯାଞ୍ଚ କରନ୍ତୁ।",
+  },
+  TEXT_LOAN_SCAM: {
+    title: "ତୁରନ୍ତ ଲୋନ୍ ଫି ଜାଲ",
+    detail: "ଆଗୁଆ ଫି ନେଇ ତୁରନ୍ତ ଲୋନ୍ ଦେବାର ପ୍ରତିଶ୍ରୁତିରୁ ସତର୍କ ରୁହନ୍ତୁ।",
+  },
+  COMBO_HIGH_RISK: {
+    title: "ଏକସଙ୍ଗେ ଅନେକ ବିପଜ୍ଜନକ ଚିହ୍ନ",
+    detail: "ଏଠାରେ ଚାପ ଦେବାର ଅନେକ କୌଶଳ ଏକାଠି ଅଛି, ଯାହା ସାଧାରଣତଃ ଠକେଇରେ ଦେଖାଯାଏ।",
   },
 };
 
