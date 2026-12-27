@@ -7,6 +7,145 @@ from urllib.parse import urlsplit
 from .normalizer import Span, identity_spans, lower_with_map, span_for_slice, unquote_with_map
 
 _VPA_RE = re.compile(r"^[A-Za-z0-9._\-]{2,256}@[A-Za-z][A-Za-z0-9.\-]{1,63}$")
+_CLAUSE_SPLIT_RE = re.compile(
+    r"[.,;!?:\r\n।॥]+|(?<![a-z0-9])(?:but|lekin)(?![a-z0-9])|(?<![\u0900-\u0963\u0966-\u097F])लेकिन(?![\u0900-\u0963\u0966-\u097F])|(?<![\u0B00-\u0B7F])କିନ୍ତୁ(?![\u0B00-\u0B7F])",
+    re.IGNORECASE,
+)
+
+
+def _exact_word_pattern(w: str) -> str:
+    if w.isascii():
+        return rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])"
+    if any("\u0900" <= ch <= "\u097F" for ch in w):
+        return rf"(?<![\u0900-\u0963\u0966-\u097F]){re.escape(w)}(?![\u0900-\u0963\u0966-\u097F])"
+    if any("\u0B00" <= ch <= "\u0B7F" for ch in w):
+        return rf"(?<![\u0B00-\u0B7F]){re.escape(w)}(?![\u0B00-\u0B7F])"
+    return re.escape(w)
+
+
+def _keyword_pattern(w: str) -> str:
+    if not w.isascii():
+        return re.escape(w)
+    if len(w) <= 4:
+        return rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])"
+    return rf"(?<![a-z0-9]){re.escape(w)}"
+
+
+def _matches_exact_any(text_lower: str, words: list[str]) -> bool:
+    for word in words:
+        w = word.lower().strip()
+        if not w:
+            continue
+        if re.search(_exact_word_pattern(w), text_lower):
+            return True
+    return False
+
+
+def _is_clause_negated(
+    clause: str,
+    urgency_negations: list[str],
+    warning_negations: list[str],
+    negation_words: list[str],
+    exclude_span: tuple[int, int] | None = None,
+) -> bool:
+    masked = clause
+    if exclude_span is not None:
+        e_start, e_end = exclude_span
+        chars = list(masked)
+        for i in range(max(0, e_start), min(len(chars), e_end)):
+            chars[i] = " "
+        masked = "".join(chars)
+    for phrase in urgency_negations:
+        p = phrase.lower().strip()
+        if not p:
+            continue
+        chars = list(masked)
+        changed = False
+        for match in re.finditer(_exact_word_pattern(p), masked):
+            for i in range(match.start(), match.end()):
+                chars[i] = " "
+            changed = True
+        if changed:
+            masked = "".join(chars)
+    if _matches_exact_any(masked, warning_negations):
+        return True
+    return _matches_exact_any(masked, negation_words)
+
+
+def _find_brand_spans(
+    text_lower: str,
+    text_spans: list[Span],
+    brands: list[str],
+) -> list[Span]:
+    """Match brands with token boundaries for short names (len <= 4) to avoid false hits."""
+    out: list[Span] = []
+    for raw_brand in brands:
+        brand = raw_brand.lower().strip()
+        if not brand:
+            continue
+        if len(brand) <= 4 and brand.isascii():
+            pat = rf"(?<![a-z0-9]){re.escape(brand)}(?![a-z0-9])"
+            for match in re.finditer(pat, text_lower):
+                sp = span_for_slice(text_spans, match.start(), match.end())
+                if sp is not None:
+                    out.append(sp)
+        else:
+            start = 0
+            while True:
+                idx = text_lower.find(brand, start)
+                if idx == -1:
+                    break
+                sp = span_for_slice(text_spans, idx, idx + len(brand))
+                if sp is not None:
+                    out.append(sp)
+                start = idx + max(1, len(brand))
+    return out
+
+
+def _find_unnegated_phrase_spans(
+    text_lower: str,
+    text_spans: list[Span],
+    phrases: list[str],
+    rules: dict,
+) -> list[Span]:
+    normalized = text_lower.replace("\u2019", "'")
+    urgency_negations = rules.get("urgency_negation_phrases", [])
+    warning_negations = rules.get("warning_negation_phrases", [])
+    negation_words = rules.get("otp_negation_words", [])
+    hits: list[Span] = []
+
+    cursor = 0
+    clauses: list[tuple[int, int, str]] = []
+    for sep in _CLAUSE_SPLIT_RE.finditer(normalized):
+        c_start, c_end = cursor, sep.start()
+        cursor = sep.end()
+        clause = normalized[c_start:c_end]
+        if clause.strip():
+            clauses.append((c_start, c_end, clause))
+    if cursor < len(normalized):
+        clause = normalized[cursor:]
+        if clause.strip():
+            clauses.append((cursor, len(normalized), clause))
+
+    for c_start, c_end, clause in clauses:
+        clause_spans = text_spans[c_start:c_end]
+        for phrase in phrases:
+            p = phrase.lower().strip()
+            if not p:
+                continue
+            for match in re.finditer(_keyword_pattern(p), clause):
+                if _is_clause_negated(
+                    clause,
+                    urgency_negations,
+                    warning_negations,
+                    negation_words,
+                    exclude_span=(match.start(), match.end()),
+                ):
+                    continue
+                sp = span_for_slice(clause_spans, match.start(), match.end())
+                if sp is not None:
+                    hits.append(sp)
+    return hits
 
 
 def _parse_query_with_spans(
@@ -124,7 +263,7 @@ def inspect_upi_with_matches(
     official_vpas = {v.strip().lower() for v in rules.get("official_vpas", [])}
     brands = [b.lower() for b in rules.get("brands", [])]
     if pa and pa_lower not in official_vpas:
-        brand_hits = _find_substring_spans(pn_lower, pn_lower_spans, brands)
+        brand_hits = _find_brand_spans(pn_lower, pn_lower_spans, brands)
         if brand_hits:
             _add("UPI_NAME_VPA_MISMATCH", brand_hits)
 
@@ -144,6 +283,26 @@ def inspect_upi_with_matches(
     lure_hits.extend(_find_substring_spans(tn_lower, tn_lower_spans, lure_words))
     if lure_hits:
         _add("SCAM_LURE_WORDS", lure_hits)
+
+    pin_receive_phrases = rules.get("pin_receive_phrases", [])
+    receive_trap_hits: list[Span] = []
+    receive_trap_hits.extend(
+        _find_unnegated_phrase_spans(pn_lower, pn_lower_spans, pin_receive_phrases, rules)
+    )
+    receive_trap_hits.extend(
+        _find_unnegated_phrase_spans(tn_lower, tn_lower_spans, pin_receive_phrases, rules)
+    )
+    if parsed.netloc.lower() == "collect" and (lure_hits or receive_trap_hits):
+        scheme_sep = uri.find("://")
+        if scheme_sep != -1:
+            c_start = scheme_sep + 3
+            c_end = c_start + len(parsed.netloc)
+            sp = span_for_slice(uri_spans, c_start, c_end)
+            if sp is not None:
+                receive_trap_hits.append(sp)
+        receive_trap_hits.extend(lure_hits)
+    if receive_trap_hits:
+        _add("UPI_COLLECT_RECEIVE_TRAP", receive_trap_hits)
 
     return flag_spans
 

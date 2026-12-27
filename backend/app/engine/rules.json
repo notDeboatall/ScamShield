@@ -1,13 +1,18 @@
 {
  "weights": {
   "UPI_NAME_VPA_MISMATCH": 35, "UPI_PREFILLED_AMOUNT": 25, "SCAM_LURE_WORDS": 22, "UPI_INVALID_VPA": 30,
-  "URL_BRAND_LOOKALIKE": 40, "URL_IP_HOST": 35, "URL_PUNYCODE": 35, "URL_AT_SIGN": 30,
+  "UPI_COLLECT_RECEIVE_TRAP": 40,
+  "URL_HOMOGRAPH": 60, "URL_BRAND_TYPOSQUAT": 60, "URL_BRAND_LOOKALIKE": 40,
+  "URL_IP_HOST": 35, "URL_PUNYCODE": 35, "URL_AT_SIGN": 30,
   "URL_SUSPICIOUS_TLD": 20, "URL_SHORTENER": 20, "URL_NO_HTTPS": 10,
-  "TEXT_URGENCY": 20, "TEXT_ASKS_OTP_PIN": 40, "TEXT_ASKS_FEE": 30
+  "TEXT_URGENCY": 20, "TEXT_ASKS_OTP_PIN": 40, "TEXT_ASKS_FEE": 30,
+  "TEXT_DIGITAL_ARREST": 45, "TEXT_SCREEN_SHARE": 40, "TEXT_TASK_JOB_SCAM": 35,
+  "TEXT_UTILITY_THREAT": 28, "TEXT_PARCEL_CUSTOMS": 28, "TEXT_LOAN_SCAM": 28,
+  "COMBO_HIGH_RISK": 25
  },
- "lure_words": ["kyc","refund","reward","cashback","lottery","prize","internship fee","registration fee","केवाईसी","इनाम","ପୁରସ୍କାର"],
- "urgency_words": ["urgent","immediately","today","blocked","suspended","expire","last chance","तुरंत","ବନ୍ଦ"],
- "otp_pin_words": ["otp","pin","upi pin","mpin","cvv","one time password","ओटीपी","पिन","ଓଟିପି","ପିନ"],
+ "lure_words": ["kyc","refund","reward","cashback","lottery","prize","internship fee","registration fee","केवाईसी","इनाम","पुरस्कार","कैशबैक","रिफंड","ପୁରସ୍କାର","ରିଫଣ୍ଡ","କ୍ୟାସବ୍ୟାକ"],
+ "urgency_words": ["urgent","immediately","today","blocked","suspended","expire","last chance","do not delay","don't delay","right now","act now","within 24 hours","tonight","aaj raat","abhi","turant","तुरंत","आज ही","तत्काल","ତୁରନ୍ତ","ବନ୍ଦ","ଆଜି ରାତି","ସଙ୍ଗେ ସଙ୍ଗେ"],
+ "otp_pin_words": ["otp","pin","upi pin","mpin","cvv","one time password","ओटीपी","पिन","यूपीआई पिन","ଓଟିପି","ପିନ","ୟୁପିଆଇ ପିନ"],
  "otp_request_words": [
   "share","send","tell","give","enter","verify","confirm","provide","forward","submit","type","input","reply","read out","what is your","what's your","whats your",
   "bhejo","bhejein","bhejna","bhej","batao","bataiye","bataye","batayein","batana","bata","dedo","de do","dijiye","dena","daalo","dalo","daalein","bolo","boliye","kya hai",
@@ -20,10 +25,93 @@
   "न","ना","नहीं","मत",
   "ନାହିଁ","ନାହି","ନୁହେଁ","ମନା","ନା","ନ"
  ],
- "fee_words": ["fee","processing fee","registration fee","internship fee","security deposit","advance deposit","customs fee","release fee","joining fee","शुल्क","जमा","ଫି","ଜମା"],
- "brands": ["sbi","hdfc","icici","axis","paytm","phonepe","gpay","npci"],
- "official_domains": ["sbi.co.in","onlinesbi.sbi","hdfcbank.com","icicibank.com","axisbank.com","paytm.com","phonepe.com","npci.org.in","cybercrime.gov.in"],
+ "urgency_negation_phrases": [
+  "do not delay","don't delay","dont delay","do not wait","don't wait","do not ignore","don't ignore","do not miss","don't miss"
+ ],
+ "warning_negation_phrases": [
+  "do not share","don't share","dont share","never share","do not tell","don't tell","never tell",
+  "do not give","don't give","never give","do not send","don't send","never send",
+  "do not enter","don't enter","never enter","do not pay","don't pay","never pay",
+  "do not transfer","don't transfer","never transfer","do not click","don't click","never click",
+  "do not install","don't install","never install","do not download","don't download","never download",
+  "we never ask","never ask","will never ask","do not ask","does not ask","never calls","no one will ask",
+  "kisi ko mat","kisi ko na","kisi ko nahi","kabhi mat","kabhi nahi","kabhi na","nahi maangta","nahi mangta","mat bhejo","mat batana","mat batayein","mat dena","mat karo","mat do",
+  "साझा न करें","साझा मत करें","न बताएं","मत बताएं","कभी नहीं मांगता","नहीं मांगता","पिन न डालें","ओटीपी न बताएं","पैसे न भेजें","मत दें","न दें",
+  "ସେୟାର କରନ୍ତୁ ନାହିଁ","କୁହନ୍ତୁ ନାହିଁ","ଦିଅନ୍ତୁ ନାହିଁ","ପଠାନ୍ତୁ ନାହିଁ","କେବେବି ମାଗେ ନାହିଁ","ମାଗେ ନାହିଁ","ଟଙ୍କା ପଠାନ୍ତୁ ନାହିଁ"
+ ],
+ "fee_words": ["fee","processing fee","registration fee","internship fee","security deposit","advance deposit","customs fee","release fee","joining fee","clearance fee","advance fee","शुल्क","सुरक्षा जमा","जमा करें","जमा कराएं","ଫି","ଶୁଳ୍କ","ଜମା କରନ୍ତୁ"],
+ "fee_credit_exclusions": ["जमा किए गए","जमा हुए","जमा हो गया","जमा हो गए","जमा किया गया","खाते में जमा","ମଧ୍ୟରେ ଜମା","ଜମା ହେଲା","ଜମା ହୋଇଛି"],
+ "fee_safe_channel_phrases": ["office counter only","college office counter","at the counter only","in person only","official counter only","at the college office","visit the branch only"],
+ "digital_arrest_phrases": [
+  "digital arrest","under arrest","arrest warrant","cbi narcotics","narcotics bureau","cyber crime branch video","police video call","ed notice","customs seizure","illegal parcel in your name","stay on video call","skype interrogation","whatsapp video call investigation",
+  "डिजिटल अरेस्ट","वीडियो कॉल पर जुड़ें","अवैध पार्सल","गिरफ्तारी वारंट","साइबर सेल नोटिस",
+  "ଡିଜିଟାଲ ଆରେଷ୍ଟ","ଭିଡିଓ କଲରେ ଯୋଗ","ଗିରଫ ହେବେ","କଷ୍ଟମ୍ସ ବିଭାଗ ନୋଟିସ"
+ ],
+ "utility_threat_phrases": [
+  "electricity power will be disconnected","power will be disconnected","electricity will be disconnected","electricity connection will be disconnected","connection will be cut","electricity disconnected","unpaid electricity bill","electricity bill is unpaid","pending electricity bill","power supply disconnected","electricity will be suspended",
+  "bijli connection","bill update karne","cut jayega","bijli kat","bijli bill pending",
+  "बिजली कनेक्शन कट","बिजली काट दी जाएगी","बिजली बिल बकाया","बिजली सप्लाई बंद",
+  "ବିଦ୍ୟୁତ ସଂଯୋଗ କଟିଯିବ","ବିଦ୍ୟୁତ ବିଲ୍ ବାକି","ଲାଇନ କଟିଯିବ"
+ ],
+ "parcel_customs_phrases": [
+  "held at customs","parcel is held","package held at customs","customs clearance","customs duty","unpaid duty","release your parcel","courier held","customs hold","customs fee",
+  "पार्सल रोक लिया","कस्टम्स विभाग","कस्टम शुल्क","पार्सल डिलीवरी शुल्क",
+  "ପାର୍ସଲ ଅଟକି","କଷ୍ଟମ୍ସ ଶୁଳ୍କ","କଷ୍ଟମ୍ସ ଫି"
+ ],
+ "task_job_phrases": [
+  "like and subscribe","youtube like","review task","prepaid task","telegram task","daily task earning","part time job daily","earn rs","work from home daily","google map review","rating task","vip task",
+  "like subscribe karo","telegram par task","daily income task","ghar baithe kamao","prepaid task",
+  "घर बैठे कमाएं","लाइक और सब्सक्राइब","टेलीग्राम टास्क","दैनिक टास्क",
+  "ଘରେ ବସି ରୋଜଗାର","ଟେଲିଗ୍ରାମ ଟାସ୍କ","ଲାଇକ ଓ ସବସ୍କ୍ରାଇବ"
+ ],
+ "loan_scam_phrases": [
+  "pre-approved instant loan","instant loan app","guaranteed loan","loan approved without","processing fee for loan","advance fee for loan","download loan app","no cibil loan","quick loan approval",
+  "बिना कागज लोन","तुरंत लोन अप्रूव","लोन प्रोसेसिंग शुल्क",
+  "ତୁରନ୍ତ ଲୋନ","ଲୋନ ପ୍ରୋସେସିଂ ଫି"
+ ],
+ "screen_share_phrases": [
+  "anydesk","teamviewer","quicksupport","quick support","rustdesk","screen share code","share your screen","share screen code","remote access app","download support app","install support app","9-digit code","9 digit code",
+  "एनीडेस्क","टीमव्यूअर","क्विकसपोर्ट","स्क्रीन शेयर कोड","स्क्रीन साझा",
+  "ଏନିଡେସ୍କ","ଟିମଭ୍ୟୁଅର","ସ୍କ୍ରିନ୍ ସେୟାର କୋଡ୍"
+ ],
+ "pin_receive_phrases": [
+  "enter pin to receive","enter upi pin to receive","upi pin to receive","pin to get refund","pin to claim","enter pin for cashback","enter pin for refund","scan qr to receive","scan qr code to receive","receive cashback","claim refund via qr","enter your upi pin to get","pin daalo paise milenge","pin dalein cashback",
+  "यूपीआई पिन दर्ज करें","कैशबैक प्राप्त करने के लिए","रिफंड पाने के लिए पिन","क्यूआर स्कैन करें और पिन","क्यूआर कोड स्कैन करें और अपना यूपीआई पिन",
+  "ଟଙ୍କା ପାଇବା ପାଇଁ ପିନ୍","ରିଫଣ୍ଡ ପାଇଁ ପିନ୍","କ୍ୟୁଆର ସ୍କାନ୍ କରି ପିନ୍"
+ ],
+ "brands": [
+  "sbi","hdfc","icici","axis","kotak","pnb","bob","canara",
+  "paytm","phonepe","gpay","npci","bhim",
+  "amazon","flipkart","myntra","meesho","swiggy","zomato",
+  "irctc","uidai","epfo","incometax","indiapost","bluedart","delhivery","bescom","tatapower"
+ ],
+ "official_domains": [
+  "sbi.co.in","onlinesbi.sbi","hdfcbank.com","icicibank.com","axisbank.com",
+  "kotak.com","pnbindia.in","bankofbaroda.in","canarabank.com",
+  "paytm.com","phonepe.com","pay.google.com","npci.org.in","bhimupi.org.in",
+  "amazon.com","amazon.in","amzn.in",
+  "flipkart.com","myntra.com","meesho.com","swiggy.com","zomato.com",
+  "irctc.co.in","uidai.gov.in","epfindia.gov.in","incometax.gov.in",
+  "indiapost.gov.in","bluedart.com","delhivery.com","cybercrime.gov.in","sancharsaathi.gov.in"
+ ],
  "official_vpas": [],
- "suspicious_tlds": ["xyz","top","click","tk","ml","buzz","rest"],
- "shorteners": ["bit.ly","tinyurl.com","cutt.ly","t.co","is.gd"]
+ "suspicious_tlds": ["xyz","top","click","tk","ml","buzz","rest","cfd","sbs","shop","vip","live"],
+ "shorteners": ["bit.ly","tinyurl.com","cutt.ly","t.co","is.gd","rb.gy","shorturl.at"],
+ "combo_rules": [
+  {
+   "name": "urgency_plus_link_plus_ask",
+   "require_groups": [
+    ["TEXT_URGENCY"],
+    ["URL_HOMOGRAPH","URL_BRAND_TYPOSQUAT","URL_BRAND_LOOKALIKE","URL_IP_HOST","URL_PUNYCODE","URL_AT_SIGN","URL_SHORTENER","URL_SUSPICIOUS_TLD","URL_NO_HTTPS"],
+    ["TEXT_ASKS_OTP_PIN","TEXT_ASKS_FEE","TEXT_SCREEN_SHARE","UPI_COLLECT_RECEIVE_TRAP","UPI_NAME_VPA_MISMATCH","UPI_PREFILLED_AMOUNT"]
+   ]
+  },
+  {
+   "name": "urgency_plus_high_pressure_ask",
+   "require_groups": [
+    ["TEXT_URGENCY"],
+    ["TEXT_ASKS_OTP_PIN","TEXT_ASKS_FEE","TEXT_SCREEN_SHARE","TEXT_DIGITAL_ARREST","TEXT_PARCEL_CUSTOMS","TEXT_UTILITY_THREAT","TEXT_TASK_JOB_SCAM","UPI_COLLECT_RECEIVE_TRAP"]
+   ]
+  }
+ ]
 }
