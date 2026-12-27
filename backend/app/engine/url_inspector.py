@@ -2,11 +2,58 @@
 
 import ipaddress
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 from .normalizer import Span, identity_spans, lower_with_map, span_for_slice, unquote_with_map
 
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.\-]*://")
+_MULTI_PART_PUBLIC_SUFFIXES = frozenset(
+    {"co", "org", "gov", "ac", "net", "edu", "nic", "mil", "com"}
+)
+_SCRIPT_PREFIXES = frozenset(
+    {
+        "LATIN",
+        "CYRILLIC",
+        "GREEK",
+        "DEVANAGARI",
+        "ORIYA",
+        "BENGALI",
+        "GURMUKHI",
+        "GUJARATI",
+        "TAMIL",
+        "TELUGU",
+        "KANNADA",
+        "MALAYALAM",
+        "SINHALA",
+        "ARABIC",
+        "HEBREW",
+        "ARMENIAN",
+        "CHEROKEE",
+        "GEORGIAN",
+        "COPTIC",
+        "THAI",
+        "LAO",
+        "MYANMAR",
+        "KHMER",
+        "TIBETAN",
+        "ETHIOPIC",
+        "HANGUL",
+        "HIRAGANA",
+        "KATAKANA",
+        "CJK",
+        "BOPOMOFO",
+        "SYRIAC",
+        "THAANA",
+        "OL",
+        "SANTALI",
+        "MEETEI",
+        "ASSAMESE",
+    }
+)
+_SKELETON_BASE = str.maketrans({"0": "o", "1": "l", "|": "l", "5": "s"})
+_SKELETON_ALT_I = str.maketrans({"0": "o", "1": "i", "|": "l", "5": "s"})
+_SKIP_FUZZY_TOKENS = frozenset({"www", "delivery"})
 
 
 def is_official_domain(host: str, official_domains: list[str]) -> bool:
@@ -14,13 +61,171 @@ def is_official_domain(host: str, official_domains: list[str]) -> bool:
     h = host.lower().rstrip(".")
     for domain in official_domains:
         d = domain.lower().rstrip(".")
-        if h == d or h.endswith("." + d):
+        if d and (h == d or h.endswith("." + d)):
             return True
     return False
 
 
 def _matches_domain_list(host: str, domains: list[str]) -> bool:
     return is_official_domain(host, domains)
+
+
+def _char_script(ch: str) -> str | None:
+    """Classify a Unicode letter's script using unicodedata.name."""
+    if not unicodedata.category(ch).startswith("L"):
+        return None
+    name = unicodedata.name(ch, "")
+    if not name:
+        return None
+    prefix = name.split(" ", 1)[0]
+    return prefix if prefix in _SCRIPT_PREFIXES else None
+
+
+def _has_mixed_scripts(host: str) -> bool:
+    """Return True if hostname mixes multiple distinct writing scripts."""
+    host_scripts: set[str] = set()
+    for label in host.split("."):
+        label_scripts: set[str] = set()
+        for ch in label:
+            script = _char_script(ch)
+            if script is not None:
+                label_scripts.add(script)
+                host_scripts.add(script)
+        if "LATIN" in label_scripts and len(label_scripts) > 1:
+            return True
+    return len(host_scripts) > 1
+
+
+def _extract_official_slds(official_domains: list[str]) -> set[str]:
+    """Extract registrable SLDs from official domains without parent non-public suffixes."""
+    slds: set[str] = set()
+    for raw_domain in official_domains:
+        d = raw_domain.lower().rstrip(".")
+        parts = d.split(".")
+        if len(parts) == 2:
+            if parts[0]:
+                slds.add(parts[0])
+        elif len(parts) >= 3 and parts[-2] in _MULTI_PART_PUBLIC_SUFFIXES:
+            if parts[-3]:
+                slds.add(parts[-3])
+    return slds
+
+
+def _non_tld_labels(host: str) -> list[str]:
+    """Return hostname labels excluding the TLD and multi-part public suffix."""
+    parts = host.split(".")
+    if len(parts) <= 1:
+        return parts
+    if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in _MULTI_PART_PUBLIC_SUFFIXES:
+        return parts[:-2]
+    return parts[:-1]
+
+
+def _visual_skeletons(token: str) -> list[str]:
+    """Return visual skeleton variants (rn->m, vv->w, 0->o, 1->l/i, |->l, 5->s)."""
+    base = token.translate(_SKELETON_BASE).replace("rn", "m").replace("vv", "w")
+    out = [base]
+    if "1" in token:
+        alt = token.translate(_SKELETON_ALT_I).replace("rn", "m").replace("vv", "w")
+        if alt != base:
+            out.append(alt)
+    return out
+
+
+def _is_edit_distance_one(a: str, b: str) -> bool:
+    """Return True iff optimal string alignment (Damerau-Levenshtein) distance is exactly 1."""
+    if a == b:
+        return False
+    la, lb = len(a), len(b)
+    if abs(la - lb) > 1:
+        return False
+    if la == lb:
+        diffs = [i for i in range(la) if a[i] != b[i]]
+        if len(diffs) == 1:
+            return True
+        if len(diffs) == 2:
+            i, j = diffs
+            return j == i + 1 and a[i] == b[j] and a[j] == b[i]
+        return False
+
+    short, long = (a, b) if la < lb else (b, a)
+    i = j = 0
+    edits = 0
+    while i < len(short) and j < len(long):
+        if short[i] == long[j]:
+            i += 1
+            j += 1
+        else:
+            edits += 1
+            if edits > 1:
+                return False
+            j += 1
+    return True
+
+
+def _is_brand_typosquat(
+    host_lower: str,
+    brands: list[str],
+    official_slds: set[str],
+) -> bool:
+    """Detect visual-skeleton and edit-distance-1 typosquats on non-TLD domain labels."""
+    exact_targets = {b for b in brands if b} | official_slds
+    fuzzy_targets = {t for t in exact_targets if len(t) >= 5}
+    if not exact_targets:
+        return False
+
+    candidates: list[str] = []
+    for label in _non_tld_labels(host_lower):
+        if not label or label == "www":
+            continue
+        candidates.append(label)
+        if "-" in label:
+            for part in label.split("-"):
+                if part and part != "www":
+                    candidates.append(part)
+
+    for token in candidates:
+        if not token.isascii() or token.isdigit():
+            continue
+        if token in exact_targets:
+            continue
+        for skel in _visual_skeletons(token):
+            if skel != token and skel in exact_targets:
+                return True
+            if skel in _SKIP_FUZZY_TOKENS or token in _SKIP_FUZZY_TOKENS:
+                continue
+            for target in fuzzy_targets:
+                if _is_edit_distance_one(skel, target):
+                    return True
+    return False
+
+
+def _is_brand_lookalike(
+    host_lower: str,
+    brands: list[str],
+    official_domains: list[str],
+    official_slds: set[str],
+) -> bool:
+    """Detect brand names in non-official hostnames with boundary checks for short brands."""
+    for brand in brands:
+        if not brand:
+            continue
+        if len(brand) <= 4:
+            if re.search(rf"(?<![a-z]){re.escape(brand)}(?![a-z])", host_lower):
+                return True
+        elif brand in host_lower:
+            return True
+
+    for raw_domain in official_domains:
+        d = raw_domain.lower().rstrip(".")
+        if d and d in host_lower:
+            return True
+
+    for sld in official_slds:
+        if len(sld) >= 5 and sld in host_lower:
+            return True
+
+    return False
 
 
 def _find_url_parts(
@@ -182,9 +387,18 @@ def inspect_url_with_matches(
             sp = span_for_slice(host_lower_spans, tld_start, len(host_lower))
             _add("URL_SUSPICIOUS_TLD", [sp] if sp is not None else [])
 
+    if not is_ip and _has_mixed_scripts(host_lower):
+        _add("URL_HOMOGRAPH", [host_full_span] if host_full_span is not None else [])
+
     if not is_official_domain(host, rules.get("official_domains", [])):
         brands = [b.lower() for b in rules.get("brands", [])]
-        if any(b and b in host for b in brands):
+        official_domains = rules.get("official_domains", [])
+        official_slds = _extract_official_slds(official_domains)
+
+        if not is_ip and _is_brand_typosquat(host_lower, brands, official_slds):
+            _add("URL_BRAND_TYPOSQUAT", [host_full_span] if host_full_span is not None else [])
+
+        if _is_brand_lookalike(host_lower, brands, official_domains, official_slds):
             _add("URL_BRAND_LOOKALIKE", [host_full_span] if host_full_span is not None else [])
 
         lure_words = [w.lower() for w in rules.get("lure_words", [])]
