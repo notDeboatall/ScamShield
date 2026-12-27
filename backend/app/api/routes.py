@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.ai import gemini_client
 from app.api.schemas import (
+    AnalyzeFlagSchema,
     AnalyzeRequest,
     AnalyzeResponse,
     ExplanationSchema,
@@ -200,30 +201,39 @@ async def analyze(
     input_type = payload.input_type.value
     language = payload.language.value
 
-    result = scorer.analyze(payload.raw_input, input_type)
+    result = scorer.analyze_with_matches(payload.raw_input, input_type)
     risk_score = int(result["risk_score"])
     verdict = str(result["verdict"])
-    flags = list(result["flags"])
+    response_flags = list(result["flags"])
+    db_flags = [
+        {
+            "code": flag["code"],
+            "severity": flag["severity"],
+            "weight": flag["weight"],
+            "title": flag["title"],
+        }
+        for flag in response_flags
+    ]
 
     redacted_input = normalizer.redact(normalizer.normalize(payload.raw_input))
     input_hash = _sha256_hex(redacted_input)
 
-    flags_json = json.dumps(flags, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    flags_json = json.dumps(db_flags, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     cache_key = _sha256_hex(f"{flags_json}{verdict}{language}")
 
     cache_entry: tuple[str, str, dict] | None = None
     api_key = (settings.GEMINI_API_KEY or "").strip()
     if not payload.use_ai or language == "en" or not api_key:
-        explanation = templates.explain(flags, verdict, language)
+        explanation = templates.explain(db_flags, verdict, language)
     else:
         explanation = await run_in_threadpool(_load_cached_explanation, db, cache_key, language)
         if explanation is None:
             if _ai_limiter.allow(client_ip):
-                explanation = await gemini_client.explain_ai(flags, risk_score, language)
+                explanation = await gemini_client.explain_ai(db_flags, risk_score, language)
                 if explanation.get("source") == "gemini":
                     cache_entry = (cache_key, language, explanation)
             else:
-                explanation = templates.explain(flags, verdict, language)
+                explanation = templates.explain(db_flags, verdict, language)
                 explanation["source"] = "template_fallback"
 
     scan_id = await run_in_threadpool(
@@ -244,7 +254,7 @@ async def analyze(
         scan_id=scan_id,
         risk_score=risk_score,
         verdict=verdict,
-        flags=[FlagSchema(**flag) for flag in flags],
+        flags=[AnalyzeFlagSchema(**flag) for flag in response_flags],
         explanation=ExplanationSchema(**explanation),
         latency_ms=latency_ms,
     )
