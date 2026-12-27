@@ -65,12 +65,41 @@ export function ResultView({
     verdictKey === "low" && result.flags.length > 0
       ? t.lowWithFlagsLabel
       : t.statusLabel[verdictKey];
+  const verdictHeadline =
+    verdictKey === "low" && result.flags.length > 0
+      ? t.lowWithFlagsHeadline
+      : t.verdictHeadline[verdictKey];
 
-  const topSteps = result.explanation.next_steps.slice(0, 3);
-  const extraSteps = result.explanation.next_steps.slice(3);
-  const summary = result.explanation.summary.trim();
-  const hasAdviceColumn = extraSteps.length > 0 || summary.length > 0;
+  const allNextSteps = result.explanation.next_steps;
   const doNotList = result.explanation.do_not_do;
+
+  // Replace backend's embedded English flag titles inside explanation.summary
+  // when rendering offline HI/OR templates so no stray English leaks into the summary.
+  function localizeSummary(): string {
+    const rawSummary = result.explanation.summary.trim();
+    if (!rawSummary) return t.verdictSentence[verdictKey];
+    if (
+      language === "en" ||
+      (result.explanation.source !== "template" &&
+        result.explanation.source !== "template_fallback")
+    ) {
+      return rawSummary;
+    }
+    const prefix = t.summaryFlagPrefix;
+    const idx = rawSummary.indexOf(prefix);
+    const base = (idx === -1 ? rawSummary : rawSummary.slice(0, idx)).trim();
+    if (result.flags.length === 0 || verdictKey === "low") {
+      return base;
+    }
+    const localizedTitles = result.flags
+      .slice(0, 3)
+      .map((f) => getFlagCopy(language, f.code, f.title).title)
+      .join("; ");
+    const ending = language === "hi" || language === "or" ? "।" : ".";
+    return `${base} ${prefix} ${localizedTitles}${ending}`;
+  }
+
+  const verdictSummary = localizeSummary();
 
   function scrollToChecked() {
     const el = document.getElementById("checked-heading");
@@ -86,7 +115,7 @@ export function ResultView({
       aria-labelledby="verdict-headline"
     >
       <div className="sr-only" role="status" aria-live="polite">
-        {`${verdictLabel}. ${t.scoreAriaLabel(result.risk_score)}. ${t.verdictHeadline[verdictKey]}`}
+        {`${verdictLabel}. ${t.scoreAriaLabel(result.risk_score)}. ${verdictHeadline}`}
       </div>
       {/* 1. Tinted verdict panel */}
       <section
@@ -108,11 +137,11 @@ export function ResultView({
         </div>
 
         <h1 id="verdict-headline" className="h1-title">
-          {t.verdictHeadline[verdictKey]}
+          {verdictHeadline}
         </h1>
 
         <p className="text-[17px] text-[var(--ink)] max-w-[56ch] mx-auto m-0">
-          {t.verdictSentence[verdictKey]}
+          {verdictSummary}
         </p>
       </section>
 
@@ -123,7 +152,7 @@ export function ResultView({
         </h2>
 
         <ol className="list-none p-0 m-0 space-y-3">
-          {topSteps.map((step, idx) => (
+          {allNextSteps.map((step, idx) => (
             <li key={idx} className="flex items-start gap-3 text-[17px] text-[var(--ink)]">
               <span
                 aria-hidden="true"
@@ -206,32 +235,16 @@ export function ResultView({
         )}
       </section>
 
-      {/* 5. Advice and Do not lists */}
-      <section
-        className={`grid grid-cols-1 gap-6 ${hasAdviceColumn ? "sm:grid-cols-2" : ""}`}
-      >
-        {hasAdviceColumn && (
-          <div className="space-y-3">
-            <h2 className="h2-title">{t.adviceHeading}</h2>
-            {extraSteps.length > 0 ? (
-              <ul className="list-disc m-0 pl-5 space-y-2 text-[16px] text-[var(--ink)]">
-                {extraSteps.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[16px] text-[var(--ink)] m-0">{summary}</p>
-            )}
-          </div>
-        )}
-        <div className="space-y-3">
-          <h2 className="h2-title">{t.doNotHeading}</h2>
-          <ul className="list-disc m-0 pl-5 space-y-2 text-[16px] text-[var(--ink)]">
-            {doNotList.map((item, idx) => (
-              <li key={idx}>{item}</li>
-            ))}
-          </ul>
-        </div>
+      {/* 5. Do not list (summary sits in verdict panel, next_steps in What to do next) */}
+      <section className="space-y-3" aria-labelledby="do-not-heading">
+        <h2 id="do-not-heading" className="h2-title">
+          {t.doNotHeading}
+        </h2>
+        <ul className="list-disc m-0 pl-5 space-y-2 text-[16px] text-[var(--ink)]">
+          {doNotList.map((item, idx) => (
+            <li key={idx}>{item}</li>
+          ))}
+        </ul>
       </section>
 
       {/* 6. Collapsed technical details */}

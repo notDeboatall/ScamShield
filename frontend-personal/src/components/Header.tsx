@@ -13,8 +13,8 @@ interface HeaderProps {
 
 const LANGUAGE_OPTIONS: { value: Language; label: string }[] = [
   { value: "en", label: "English" },
-  { value: "hi", label: "हिन्दी (Hindi)" },
-  { value: "or", label: "ଓଡ଼ିଆ (Odia)" },
+  { value: "hi", label: "हिन्दी" },
+  { value: "or", label: "ଓଡ଼ିଆ" },
 ];
 
 export function Header({

@@ -83,7 +83,7 @@ export default function HomePage() {
   }, []);
 
   const runCheck = useCallback(
-    async (textToCheck: string) => {
+    async (textToCheck: string, langOverride?: Language) => {
       const trimmed = textToCheck.trim();
       if (!trimmed) {
         setNotice({ kind: "empty" });
@@ -99,6 +99,7 @@ export default function HomePage() {
         return;
       }
 
+      const targetLang = langOverride ?? language;
       const reqId = ++requestIdRef.current;
       const detectedType = detectInputType(trimmed);
       setNotice(null);
@@ -110,8 +111,8 @@ export default function HomePage() {
         const res = await analyzeInput({
           raw_input: textToCheck,
           input_type: detectedType,
-          language,
-          use_ai: language !== "en" && useAi,
+          language: targetLang,
+          use_ai: targetLang !== "en" && useAi,
         });
         if (reqId !== requestIdRef.current) return;
         setResult(res);
@@ -125,6 +126,17 @@ export default function HomePage() {
       }
     },
     [language, useAi],
+  );
+
+  const handleLanguageChange = useCallback(
+    (nextLang: Language) => {
+      if (nextLang === language) return;
+      setLanguage(nextLang);
+      if (view === "check" && (phase === "result" || phase === "loading") && checkedInput.trim()) {
+        void runCheck(checkedInput, nextLang);
+      }
+    },
+    [language, view, phase, checkedInput, runCheck],
   );
 
   const handleQrBlob = useCallback(async (blob: Blob) => {
@@ -346,7 +358,7 @@ export default function HomePage() {
     <>
       <Header
         language={language}
-        onLanguageChange={setLanguage}
+        onLanguageChange={handleLanguageChange}
         activeView={view}
         onNavigate={handleNavigate}
       />

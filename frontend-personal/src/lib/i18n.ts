@@ -43,7 +43,9 @@ export interface Messages {
   statusLabel: Record<VerdictKey, string>;
   lowWithFlagsLabel: string;
   verdictHeadline: Record<VerdictKey, string>;
+  lowWithFlagsHeadline: string;
   verdictSentence: Record<VerdictKey, string>;
+  summaryFlagPrefix: string;
   scoreAriaLabel: (score: number) => string;
   scoreOutOf: string;
   nextStepsHeading: string;
@@ -449,11 +451,13 @@ export const MESSAGES: Record<Language, Messages> = {
       caution: "Pause and verify before acting",
       high: "Stop — strong scam warning signs",
     },
+    lowWithFlagsHeadline: "Low risk — minor warning signs found, not a guarantee",
     verdictSentence: {
       low: "Our offline rules did not spot known tricks here. New scams still exist, so verify the sender yourself.",
       caution: "This shows signs commonly seen in fraud messages or payment requests. Verify through an official app or number.",
       high: "Multiple strong fraud signals were detected. Do not pay, click, or share any code.",
     },
+    summaryFlagPrefix: "Warning signs:",
     scoreAriaLabel: (score) => `Risk score ${score} out of 100`,
     scoreOutOf: "/ 100",
     nextStepsHeading: "What to do next",
@@ -577,11 +581,13 @@ export const MESSAGES: Record<Language, Messages> = {
       caution: "आगे बढ़ने से पहले रुकें और पुष्टि करें",
       high: "रुकें — ठगी के गंभीर संकेत मिले",
     },
+    lowWithFlagsHeadline: "कम जोखिम — कुछ छोटे संकेत मिले, यह गारंटी नहीं है",
     verdictSentence: {
       low: "हमारे ऑफ़लाइन नियमों में कोई ज्ञात चाल नहीं मिली। नई ठगी हो सकती है, इसलिए भेजने वाले की खुद जाँच करें।",
       caution: "इसमें धोखाधड़ी वाले संदेशों या भुगतान अनुरोधों जैसे संकेत दिखते हैं। आधिकारिक ऐप या नंबर से पुष्टि करें।",
       high: "धोखाधड़ी के कई गंभीर संकेत मिले हैं। पैसे न भेजें, लिंक न खोलें और कोई कोड साझा न करें।",
     },
+    summaryFlagPrefix: "संकेत:",
     scoreAriaLabel: (score) => `जोखिम स्कोर 100 में से ${score}`,
     scoreOutOf: "/ 100",
     nextStepsHeading: "अब क्या करें",
@@ -705,11 +711,13 @@ export const MESSAGES: Record<Language, Messages> = {
       caution: "ଆଗକୁ ବଢ଼ିବା ପୂର୍ବରୁ ଅଟକନ୍ତୁ ଓ ଯାଞ୍ଚ କରନ୍ତୁ",
       high: "ଅଟକନ୍ତୁ — ଠକେଇର ଗମ୍ଭୀର ଚିହ୍ନ ମିଳିଛି",
     },
+    lowWithFlagsHeadline: "କମ୍ ବିପଦ — କିଛି ସାମାନ୍ୟ ଚିହ୍ନ ମିଳିଛି, ଏହା ଗ୍ୟାରେଣ୍ଟି ନୁହେଁ",
     verdictSentence: {
       low: "ଆମର ଅଫଲାଇନ୍ ନିୟମରେ କୌଣସି ଜଣାଶୁଣା ଠକେଇ ମିଳିନାହିଁ। ନୂଆ ଠକେଇ ଥାଇପାରେ, ତେଣୁ ପ୍ରେରକଙ୍କୁ ନିଜେ ଯାଞ୍ଚ କରନ୍ତୁ।",
       caution: "ଏଥିରେ ଠକେଇ ବାର୍ତ୍ତା କିମ୍ବା ପେମେଣ୍ଟ ଅନୁରୋଧ ପରି ଚିହ୍ନ ଅଛି। ଆଧିକାରିକ ଆପ୍ କିମ୍ବା ନମ୍ବରରୁ ଯାଞ୍ଚ କରନ୍ତୁ।",
       high: "ଏକାଧିକ ଗମ୍ଭୀର ଠକେଇ ଚିହ୍ନ ମିଳିଛି। ଟଙ୍କା ପଠାନ୍ତୁ ନାହିଁ, ଲିଙ୍କ୍ ଖୋଲନ୍ତୁ ନାହିଁ ଏବଂ କୌଣସି କୋଡ୍ ଦିଅନ୍ତୁ ନାହିଁ।",
     },
+    summaryFlagPrefix: "ଚିହ୍ନ:",
     scoreAriaLabel: (score) => `ବିପଦ ସ୍କୋର୍ 100 ରୁ ${score}`,
     scoreOutOf: "/ 100",
     nextStepsHeading: "ଏବେ କଣ କରିବେ",
