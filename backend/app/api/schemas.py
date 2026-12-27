@@ -45,11 +45,21 @@ class AnalyzeRequest(BaseModel):
         return value
 
 
+class MatchSpanSchema(BaseModel):
+    start: int = Field(..., ge=0)
+    end: int = Field(..., ge=0)
+    text: str
+
+
 class FlagSchema(BaseModel):
     code: str
     severity: Severity
     weight: int
     title: str
+
+
+class AnalyzeFlagSchema(FlagSchema):
+    matches: list[MatchSpanSchema] = Field(default_factory=list)
 
 
 class ExplanationSchema(BaseModel):
@@ -64,7 +74,7 @@ class AnalyzeResponse(BaseModel):
     scan_id: int
     risk_score: int = Field(..., ge=0, le=100)
     verdict: str
-    flags: list[FlagSchema]
+    flags: list[AnalyzeFlagSchema]
     explanation: ExplanationSchema
     latency_ms: float = Field(..., ge=0)
 

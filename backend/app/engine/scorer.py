@@ -3,10 +3,10 @@
 import json
 from pathlib import Path
 
-from .normalizer import normalize
-from .text_scorer import inspect_text
-from .upi_parser import inspect_upi
-from .url_inspector import inspect_url
+from .normalizer import Span, normalize_with_map
+from .text_scorer import inspect_text_with_matches
+from .upi_parser import inspect_upi_with_matches
+from .url_inspector import inspect_url_with_matches
 
 VALID_INPUT_TYPES = frozenset({"upi_qr", "url", "text"})
 
@@ -48,32 +48,54 @@ def _verdict_for(score: int) -> str:
     return "LOW_RISK"
 
 
-def analyze(raw: str, input_type: str) -> dict:
-    """Analyze raw input offline and return risk_score, verdict, and unique flags."""
+def _build_matches(raw: str, spans: list[Span]) -> list[dict]:
+    """Deduplicate, drop nested overlaps, sort, and materialize match objects."""
+    raw_len = len(raw)
+    valid = sorted(
+        {(s, e) for s, e in spans if 0 <= s < e <= raw_len},
+        key=lambda sp: (sp[0], -sp[1]),
+    )
+    kept: list[Span] = []
+    for s, e in valid:
+        if kept and s < kept[-1][1]:
+            if e <= kept[-1][1]:
+                continue
+            prev_s, prev_e = kept[-1]
+            kept[-1] = (prev_s, e)
+            continue
+        kept.append((s, e))
+    return [{"start": s, "end": e, "text": raw[s:e]} for s, e in kept]
+
+
+def _score(raw: str, input_type: str, include_matches: bool) -> dict:
     if input_type not in VALID_INPUT_TYPES:
-        raise ValueError(f"Invalid input_type: {input_type!r}. Must be one of {sorted(VALID_INPUT_TYPES)}")
+        raise ValueError(
+            f"Invalid input_type: {input_type!r}. Must be one of {sorted(VALID_INPUT_TYPES)}"
+        )
     if not isinstance(raw, str):
         raise ValueError("raw must be a string")
 
-    cleaned = normalize(raw)
+    cleaned, cleaned_spans = normalize_with_map(raw)
     if input_type == "upi_qr":
-        codes = inspect_upi(cleaned, RULES)
+        flag_spans = inspect_upi_with_matches(cleaned, RULES, cleaned_spans)
     elif input_type == "url":
-        codes = inspect_url(cleaned, RULES)
+        flag_spans = inspect_url_with_matches(cleaned, RULES, cleaned_spans)
     else:
-        codes = inspect_text(cleaned, RULES)
+        flag_spans = inspect_text_with_matches(cleaned, RULES, cleaned_spans)
 
     weights = RULES["weights"]
-    unique_codes = {code for code in codes if code in weights}
-    flags = [
-        {
+    unique_codes = {code for code in flag_spans if code in weights}
+    flags = []
+    for code in sorted(unique_codes, key=lambda c: (-weights[c], c)):
+        flag = {
             "code": code,
             "severity": _severity_for(weights[code]),
             "weight": weights[code],
             "title": FLAG_TITLES[code],
         }
-        for code in sorted(unique_codes, key=lambda c: (-weights[c], c))
-    ]
+        if include_matches:
+            flag["matches"] = _build_matches(raw, flag_spans[code])
+        flags.append(flag)
 
     risk_score = min(100, sum(flag["weight"] for flag in flags))
     return {
@@ -81,3 +103,13 @@ def analyze(raw: str, input_type: str) -> dict:
         "verdict": _verdict_for(risk_score),
         "flags": flags,
     }
+
+
+def analyze(raw: str, input_type: str) -> dict:
+    """Analyze raw input offline and return risk_score, verdict, and unique flags."""
+    return _score(raw, input_type, include_matches=False)
+
+
+def analyze_with_matches(raw: str, input_type: str) -> dict:
+    """Analyze raw input offline and include original-input highlight matches per flag."""
+    return _score(raw, input_type, include_matches=True)
