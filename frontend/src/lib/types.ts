@@ -90,3 +90,31 @@ export type AppErrorKind =
   | "validation"
   | "server"
   | "phone_only";
+
+export type OcrLanguage = "eng" | "hin" | "ori";
+
+export interface OcrProgress {
+  status: string;
+  progress: number;
+}
+
+export type OcrResult =
+  | {
+      ok: true;
+      text: string;
+      confidence: number;
+      elapsedMs: number;
+      language: string;
+    }
+  | {
+      ok: false;
+      reason:
+        | "empty"
+        | "low_confidence"
+        | "cancelled"
+        | "invalid_file"
+        | "too_large"
+        | "failed";
+      confidence?: number;
+      elapsedMs: number;
+    };
