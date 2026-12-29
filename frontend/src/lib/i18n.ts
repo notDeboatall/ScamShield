@@ -34,6 +34,30 @@ export interface Messages {
   qrDecodedNote: string;
   qrTooLongTitle: string;
   qrTooLongBody: string;
+  ocrReadingTitle: string;
+  ocrReadingHint: string;
+  ocrProgressLabel: (percent: number) => string;
+  ocrCancel: string;
+  ocrStatusLoadingEngine: string;
+  ocrStatusLoadingLang: string;
+  ocrStatusRecognizing: string;
+  ocrReviewNote: string;
+  ocrUnreviewedNote: string;
+  ocrEmptyTitle: string;
+  ocrEmptyBody: string;
+  ocrLowConfidenceTitle: string;
+  ocrLowConfidenceBody: string;
+  ocrCancelledNote: string;
+  ocrFailedTitle: string;
+  ocrFailedBody: string;
+  ocrInvalidFileTitle: string;
+  ocrInvalidFileBody: string;
+  ocrTooLargeTitle: string;
+  ocrTooLargeBody: string;
+  ocrTooLongTitle: string;
+  ocrTooLongBody: string;
+  ocrConfidenceMeta: (confidence: number, seconds: string) => string;
+  inputTooLongWarning: (count: number, max: number) => string;
   emptyInputTitle: string;
   emptyInputBody: string;
   phoneOnlyTitle: string;
@@ -413,8 +437,8 @@ export const MESSAGES: Record<Language, Messages> = {
     inputLabel: "Message, link, or UPI code",
     inputPlaceholder: "Paste an SMS, WhatsApp message, link, or upi:// code...",
     otpHint: "Never enter your OTP or PIN here.",
-    dropHint: "Drop a QR image here to read it on your device.",
-    uploadQr: "Upload QR",
+    dropHint: "Drop a QR image or screenshot here to read it on your device.",
+    uploadQr: "Upload QR or screenshot",
     scanCamera: "Scan with camera",
     checkNow: "Check now",
     useAiLabel: "Use AI summary (optional, Hindi/Odia only)",
@@ -430,6 +454,30 @@ export const MESSAGES: Record<Language, Messages> = {
     qrDecodedNote: "QR code read on your device. Review it and select Check now.",
     qrTooLongTitle: "QR code is too long to check completely",
     qrTooLongBody: "This QR code has more than 2,000 characters, so it was not truncated. Do not pay yet — inspect the code carefully.",
+    ocrReadingTitle: "Reading text from screenshot",
+    ocrReadingHint: "This happens on your device. Your image is never uploaded.",
+    ocrProgressLabel: (percent) => `${percent}%`,
+    ocrCancel: "Cancel",
+    ocrStatusLoadingEngine: "Starting text reader...",
+    ocrStatusLoadingLang: "Loading language data...",
+    ocrStatusRecognizing: "Reading text...",
+    ocrReviewNote: "Check the text, especially links and UPI IDs, then press Check now.",
+    ocrUnreviewedNote: "",
+    ocrEmptyTitle: "No text found in this image",
+    ocrEmptyBody: "Nothing was checked, so do not assume this message or payment request is risk-free. Type or paste the text, or upload a clearer screenshot.",
+    ocrLowConfidenceTitle: "Text in this screenshot is too unclear",
+    ocrLowConfidenceBody: "Nothing was checked, so do not assume there is no risk. Please type or paste the message, or upload a sharper, brighter screenshot.",
+    ocrCancelledNote: "Reading was cancelled. Nothing was checked.",
+    ocrFailedTitle: "Could not read this screenshot",
+    ocrFailedBody: "Screenshot reading failed, so nothing was checked. Do not pay or click links yet. Type or paste the text manually, or try another image.",
+    ocrInvalidFileTitle: "This file type is not supported",
+    ocrInvalidFileBody: "Please choose a PNG, JPG, WebP, GIF, or BMP image. Nothing was checked.",
+    ocrTooLargeTitle: "This image is too large",
+    ocrTooLargeBody: "Please choose an image smaller than 10 MB, or type or paste the text directly. Nothing was checked.",
+    ocrTooLongTitle: "Screenshot text is too long to check completely",
+    ocrTooLongBody: "The text is over 2,000 characters, so it was not cut. Please trim it to 2,000 characters or fewer (keep any links, UPI IDs, and key lines) before pressing Check now.",
+    ocrConfidenceMeta: (confidence, seconds) => `Read on device in ${seconds}s (clarity ${Math.round(confidence)}%).`,
+    inputTooLongWarning: (count, max) => `This box has ${count} characters (limit is ${max}). Nothing was cut. Please trim it before pressing Check now.`,
     emptyInputTitle: "Nothing to check yet",
     emptyInputBody: "Paste a message, link, or UPI code above, or upload a QR image.",
     phoneOnlyTitle: "Phone numbers alone cannot be checked",
@@ -543,8 +591,8 @@ export const MESSAGES: Record<Language, Messages> = {
     inputLabel: "संदेश, लिंक या UPI कोड",
     inputPlaceholder: "SMS, WhatsApp संदेश, लिंक या upi:// कोड पेस्ट करें...",
     otpHint: "यहाँ कभी भी अपना OTP या PIN दर्ज न करें।",
-    dropHint: "QR इमेज को अपने डिवाइस पर पढ़ने के लिए यहाँ छोड़ें।",
-    uploadQr: "QR अपलोड करें",
+    dropHint: "QR इमेज या स्क्रीनशॉट को अपने डिवाइस पर पढ़ने के लिए यहाँ छोड़ें।",
+    uploadQr: "QR या स्क्रीनशॉट अपलोड करें",
     scanCamera: "कैमरे से स्कैन करें",
     checkNow: "अभी जाँचें",
     useAiLabel: "AI सारांश का उपयोग करें (वैकल्पिक)",
@@ -560,6 +608,30 @@ export const MESSAGES: Record<Language, Messages> = {
     qrDecodedNote: "QR कोड आपके डिवाइस पर पढ़ लिया गया है। इसे देखकर 'अभी जाँचें' दबाएँ।",
     qrTooLongTitle: "QR कोड पूरा जाँचने के लिए बहुत लंबा है",
     qrTooLongBody: "यह QR कोड 2,000 अक्षरों से अधिक लंबा है, इसलिए इसे काटा नहीं गया है। अभी भुगतान न करें — इसे ध्यान से जाँचें।",
+    ocrReadingTitle: "स्क्रीनशॉट से टेक्स्ट पढ़ा जा रहा है",
+    ocrReadingHint: "यह काम आपके डिवाइस पर ही होता है। आपकी छवि कहीं अपलोड नहीं होती।",
+    ocrProgressLabel: (percent) => `${percent}%`,
+    ocrCancel: "रद्द करें",
+    ocrStatusLoadingEngine: "टेक्स्ट रीडर शुरू हो रहा है...",
+    ocrStatusLoadingLang: "भाषा डेटा लोड हो रहा है...",
+    ocrStatusRecognizing: "टेक्स्ट पढ़ा जा रहा है...",
+    ocrReviewNote: "टेक्स्ट को ध्यान से देख लें, खासकर लिंक और UPI ID, फिर 'अभी जाँचें' दबाएँ।",
+    ocrUnreviewedNote: "नया OCR हिंदी संदेश असमीक्षित है।",
+    ocrEmptyTitle: "इस छवि में कोई टेक्स्ट नहीं मिला",
+    ocrEmptyBody: "इसकी जाँच नहीं हुई है, इसलिए इसे जोखिम-मुक्त न मानें। कृपया संदेश टाइप या पेस्ट करें, या साफ़ स्क्रीनशॉट अपलोड करें।",
+    ocrLowConfidenceTitle: "स्क्रीनशॉट का टेक्स्ट स्पष्ट नहीं है",
+    ocrLowConfidenceBody: "इसकी जाँच नहीं हुई है, इसलिए इसे जोखिम-मुक्त न मानें। कृपया संदेश टाइप या पेस्ट करें, या ज़्यादा साफ़ और रोशनी वाला स्क्रीनशॉट अपलोड करें।",
+    ocrCancelledNote: "टेक्स्ट पढ़ना रद्द कर दिया गया। कुछ भी जाँचा नहीं गया।",
+    ocrFailedTitle: "इस स्क्रीनशॉट को पढ़ा नहीं जा सका",
+    ocrFailedBody: "स्क्रीनशॉट पढ़ने में समस्या आई, इसलिए कुछ भी जाँचा नहीं गया। अभी भुगतान न करें और लिंक न खोलें। टेक्स्ट हाथ से टाइप या पेस्ट करें, या दूसरी छवि आज़माएँ।",
+    ocrInvalidFileTitle: "यह फ़ाइल प्रकार समर्थित नहीं है",
+    ocrInvalidFileBody: "कृपया केवल PNG, JPG, WebP, GIF या BMP छवि चुनें। कुछ भी जाँचा नहीं गया।",
+    ocrTooLargeTitle: "यह छवि बहुत बड़ी है",
+    ocrTooLargeBody: "कृपया 10 MB से छोटी छवि चुनें, या टेक्स्ट सीधे टाइप या पेस्ट करें। कुछ भी जाँचा नहीं गया।",
+    ocrTooLongTitle: "स्क्रीनशॉट का टेक्स्ट पूरा जाँचने के लिए बहुत लंबा है",
+    ocrTooLongBody: "यह टेक्स्ट 2,000 अक्षरों से ज़्यादा है, इसलिए इसे काटा नहीं गया है। 'अभी जाँचें' दबाने से पहले इसे 2,000 अक्षरों या उससे कम करें (लिंक, UPI ID और ज़रूरी लाइनें रखें)।",
+    ocrConfidenceMeta: (confidence, seconds) => `डिवाइस पर ${seconds} सेकंड में पढ़ा गया (स्पष्टता ${Math.round(confidence)}%)।`,
+    inputTooLongWarning: (count, max) => `इस बॉक्स में ${count} अक्षर हैं (सीमा ${max} है)। कुछ भी काटा नहीं गया है। जाँचने से पहले कृपया इसे थोड़ा छोटा करें।`,
     emptyInputTitle: "जाँचने के लिए अभी कुछ नहीं है",
     emptyInputBody: "ऊपर कोई संदेश, लिंक या UPI कोड पेस्ट करें, या QR छवि अपलोड करें।",
     phoneOnlyTitle: "केवल फ़ोन नंबर की जाँच नहीं हो सकती",
@@ -673,8 +745,8 @@ export const MESSAGES: Record<Language, Messages> = {
     inputLabel: "ବାର୍ତ୍ତା, ଲିଙ୍କ୍ କିମ୍ବା UPI କୋଡ୍",
     inputPlaceholder: "SMS, WhatsApp ବାର୍ତ୍ତା, ଲିଙ୍କ୍ କିମ୍ବା upi:// କୋଡ୍ ପେଷ୍ଟ କରନ୍ତୁ...",
     otpHint: "ଏଠାରେ କେବେବି ଆପଣଙ୍କ OTP କିମ୍ବା PIN ଦିଅନ୍ତୁ ନାହିଁ।",
-    dropHint: "ଆପଣଙ୍କ ଡିଭାଇସ୍‌ରେ ପଢ଼ିବା ପାଇଁ QR ଛବି ଏଠାରେ ଛାଡ଼ନ୍ତୁ।",
-    uploadQr: "QR ଅପଲୋଡ୍ କରନ୍ତୁ",
+    dropHint: "ଆପଣଙ୍କ ଡିଭାଇସ୍‌ରେ ପଢ଼ିବା ପାଇଁ QR ଛବି ବା ସ୍କ୍ରିନସଟ୍ ଏଠାରେ ଛାଡ଼ନ୍ତୁ।",
+    uploadQr: "QR ବା ସ୍କ୍ରିନସଟ୍ ଅପଲୋଡ୍ କରନ୍ତୁ",
     scanCamera: "କ୍ୟାମେରାରେ ସ୍କାନ୍ କରନ୍ତୁ",
     checkNow: "ଏବେ ଯାଞ୍ଚ କରନ୍ତୁ",
     useAiLabel: "AI ବ୍ୟାଖ୍ୟା ବ୍ୟବହାର କରନ୍ତୁ (ଇଚ୍ଛାଧୀନ)",
@@ -690,6 +762,30 @@ export const MESSAGES: Record<Language, Messages> = {
     qrDecodedNote: "QR କୋଡ୍ ଆପଣଙ୍କ ଡିଭାଇସ୍‌ରେ ପଢ଼ାଯାଇଛି। ଏହାକୁ ଦେଖି 'ଏବେ ଯାଞ୍ଚ କରନ୍ତୁ' ଦବାନ୍ତୁ।",
     qrTooLongTitle: "QR କୋଡ୍ ସମ୍ପୂର୍ଣ୍ଣ ଯାଞ୍ଚ ପାଇଁ ଅତ୍ୟଧିକ ଲମ୍ବା",
     qrTooLongBody: "ଏହି QR କୋଡ୍ 2,000 ଅକ୍ଷରରୁ ଅଧିକ ଲମ୍ବା, ତେଣୁ ଏହାକୁ କଟାଯାଇନାହିଁ। ଏବେ ଟଙ୍କା ପଠାନ୍ତୁ ନାହିଁ — ଏହାକୁ ସାବଧାନରେ ଦେଖନ୍ତୁ।",
+    ocrReadingTitle: "ସ୍କ୍ରିନସଟ୍‌ରୁ ପାଠ୍ୟ ପଢ଼ାଯାଉଛି",
+    ocrReadingHint: "ଏହା ଆପଣଙ୍କ ଡିଭାଇସ୍‌ରେ ହିଁ ହେଉଛି। ଆପଣଙ୍କ ଛବି କୌଣସିଠାକୁ ଅପଲୋଡ୍ ହୁଏ ନାହିଁ।",
+    ocrProgressLabel: (percent) => `${percent}%`,
+    ocrCancel: "ବାତିଲ କରନ୍ତୁ",
+    ocrStatusLoadingEngine: "ପାଠ୍ୟ ପଠନ ଆରମ୍ଭ ହେଉଛି...",
+    ocrStatusLoadingLang: "ଭାଷା ତଥ୍ୟ ଲୋଡ୍ ହେଉଛି...",
+    ocrStatusRecognizing: "ପାଠ୍ୟ ପଢ଼ାଯାଉଛି...",
+    ocrReviewNote: "ପାଠ୍ୟକୁ ଭଲ ଭାବେ ଦେଖନ୍ତୁ, ବିଶେଷକରି ଲିଙ୍କ୍ ଏବଂ UPI ID, ତାପରେ 'ଏବେ ଯାଞ୍ଚ କରନ୍ତୁ' ଦବାନ୍ତୁ।",
+    ocrUnreviewedNote: "ନୂଆ OCR ଓଡ଼ିଆ ସନ୍ଦେଶ ଅସମୀକ୍ଷିତ ଅଟେ।",
+    ocrEmptyTitle: "ଏହି ଛବିରେ କୌଣସି ପାଠ୍ୟ ମିଳିଲା ନାହିଁ",
+    ocrEmptyBody: "ଏହା ଯାଞ୍ଚ ହୋଇନାହିଁ, ତେଣୁ ବିପଦ ନାହିଁ ବୋଲି ଧରନ୍ତୁ ନାହିଁ। ପାଠ୍ୟ ଟାଇପ୍ ବା ପେଷ୍ଟ କରନ୍ତୁ, କିମ୍ବା ଅଧିକ ସ୍ପଷ୍ଟ ସ୍କ୍ରିନସଟ୍ ଅପଲୋଡ୍ କରନ୍ତୁ।",
+    ocrLowConfidenceTitle: "ଏହି ସ୍କ୍ରିନସଟ୍‌ର ପାଠ୍ୟ ସ୍ପଷ୍ଟ ନୁହେଁ",
+    ocrLowConfidenceBody: "ଏହା ଯାଞ୍ଚ ହୋଇନାହିଁ, ତେଣୁ ବିପଦ ନାହିଁ ବୋଲି ଧରନ୍ତୁ ନାହିଁ। ଦୟାକରି ବାର୍ତ୍ତା ଟାଇପ୍ ବା ପେଷ୍ଟ କରନ୍ତୁ, କିମ୍ବା ଅଧିକ ସ୍ପଷ୍ଟ ଓ ଉଜ୍ଜ୍ୱଳ ସ୍କ୍ରିନସଟ୍ ଅପଲୋଡ୍ କରନ୍ତୁ।",
+    ocrCancelledNote: "ପାଠ୍ୟ ପଢ଼ା ବାତିଲ କରାଗଲା। କିଛି ବି ଯାଞ୍ଚ ହୋଇନାହିଁ।",
+    ocrFailedTitle: "ଏହି ସ୍କ୍ରିନସଟ୍ ପଢ଼ାଯାଇପାରିଲା ନାହିଁ",
+    ocrFailedBody: "ସ୍କ୍ରିନସଟ୍ ପଢ଼ିବା ବିଫଳ ହେଲା, ତେଣୁ କିଛି ବି ଯାଞ୍ଚ ହୋଇନାହିଁ। ଏବେ ଟଙ୍କା ପଠାନ୍ତୁ ନାହିଁ କି ଲିଙ୍କ୍ ଖୋଲନ୍ତୁ ନାହିଁ। ପାଠ୍ୟ ନିଜେ ଟାଇପ୍ ବା ପେଷ୍ଟ କରନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ଛବି ଚେଷ୍ଟା କରନ୍ତୁ।",
+    ocrInvalidFileTitle: "ଏହି ଫାଇଲ୍ ପ୍ରକାର ସମର୍ଥିତ ନୁହେଁ",
+    ocrInvalidFileBody: "ଦୟାକରି କେବଳ PNG, JPG, WebP, GIF କିମ୍ବା BMP ଛବି ବାଛନ୍ତୁ। କିଛି ବି ଯାଞ୍ଚ ହୋଇନାହିଁ।",
+    ocrTooLargeTitle: "ଏହି ଛବି ଅତ୍ୟଧିକ ବଡ଼",
+    ocrTooLargeBody: "ଦୟାକରି 10 MB ରୁ ଛୋଟ ଛବି ବାଛନ୍ତୁ, କିମ୍ବା ପାଠ୍ୟ ସିଧାସଳଖ ଟାଇପ୍ ବା ପେଷ୍ଟ କରନ୍ତୁ। କିଛି ବି ଯାଞ୍ଚ ହୋଇନାହିଁ।",
+    ocrTooLongTitle: "ସ୍କ୍ରିନସଟ୍ ପାଠ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ଯାଞ୍ଚ ପାଇଁ ଅତ୍ୟଧିକ ଲମ୍ବା",
+    ocrTooLongBody: "ଏହି ପାଠ୍ୟ 2,000 ଅକ୍ଷରରୁ ଅଧିକ ଅଟେ, ତେଣୁ ଏହାକୁ କଟାଯାଇନାହିଁ। 'ଏବେ ଯାଞ୍ଚ କରନ୍ତୁ' ଦବାଇବା ପୂର୍ବରୁ ଏହାକୁ 2,000 ଅକ୍ଷର ବା ତାଠାରୁ କମ୍ କରନ୍ତୁ (ଲିଙ୍କ୍, UPI ID ଓ ମୁଖ୍ୟ ଧାଡ଼ି ରଖନ୍ତୁ)।",
+    ocrConfidenceMeta: (confidence, seconds) => `ଡିଭାଇସ୍‌ରେ ${seconds} ସେକେଣ୍ଡରେ ପଢ଼ାଗଲା (ସ୍ପଷ୍ଟତା ${Math.round(confidence)}%)।`,
+    inputTooLongWarning: (count, max) => `ଏହି ବକ୍ସରେ ${count} ଅକ୍ଷର ଅଛି (ସୀମା ${max} ଅଟେ)। କିଛି ବି କଟାଯାଇନାହିଁ। ଯାଞ୍ଚ ପୂର୍ବରୁ ଦୟାକରି ଏହାକୁ ଛୋଟ କରନ୍ତୁ।`,
     emptyInputTitle: "ଯାଞ୍ଚ କରିବାକୁ ଏପର୍ଯ୍ୟନ୍ତ କିଛି ନାହିଁ",
     emptyInputBody: "ଉପରେ କୌଣସି ବାର୍ତ୍ତା, ଲିଙ୍କ୍ କିମ୍ବା UPI କୋଡ୍ ପେଷ୍ଟ କରନ୍ତୁ, କିମ୍ବା QR ଛବି ଅପଲୋଡ୍ କରନ୍ତୁ।",
     phoneOnlyTitle: "କେବଳ ଫୋନ୍ ନମ୍ବର ଯାଞ୍ଚ ହୋଇପାରିବ ନାହିଁ",

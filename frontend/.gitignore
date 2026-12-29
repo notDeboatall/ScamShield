@@ -3,6 +3,7 @@ node_modules/
 out/
 coverage/
 tests/
+public/ocr/
 .env
 .env.*
 !.env.example
