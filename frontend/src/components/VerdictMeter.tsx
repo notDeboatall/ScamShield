@@ -2,12 +2,14 @@
 
 import type { CSSProperties } from "react";
 import type { VerdictKey } from "@/lib/types";
+import CountUp from "./CountUp";
 
 interface VerdictMeterProps {
   score: number;
   verdictKey: VerdictKey;
   ariaLabel: string;
   outOfLabel: string;
+  resetKey?: string | number;
 }
 
 const STROKE_COLOR: Record<VerdictKey, string> = {
@@ -21,6 +23,7 @@ export function VerdictMeter({
   verdictKey,
   ariaLabel,
   outOfLabel,
+  resetKey = "",
 }: VerdictMeterProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const color = STROKE_COLOR[verdictKey];
@@ -39,7 +42,7 @@ export function VerdictMeter({
         <path d="M16 112a94 94 0 0 1 188 0" stroke="#E4E4F0" />
         {clamped > 0 && (
           <path
-            key={`${clamped}-${verdictKey}`}
+            key={`${resetKey}-${clamped}-${verdictKey}`}
             className="gauge-arc"
             style={{ "--score-v": clamped } as CSSProperties}
             pathLength={100}
@@ -48,8 +51,16 @@ export function VerdictMeter({
           />
         )}
       </svg>
-      <div className="gauge-score">
-        <span>{clamped}</span>
+      <div className="gauge-score" aria-hidden="true">
+        <CountUp
+          key={`${resetKey}-${clamped}-${verdictKey}`}
+          from={0}
+          to={clamped}
+          duration={0.8}
+          easing="easeOut"
+          mode="count"
+          trigger="load"
+        />
         <span className="block text-[14px] font-medium text-[var(--muted)] mt-1">
           {outOfLabel}
         </span>
