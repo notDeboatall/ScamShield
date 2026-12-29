@@ -13,6 +13,8 @@ export const ALLOWED_IMAGE_TYPES = [
 
 export const MIN_OCR_CONFIDENCE = 45;
 
+export const DEFAULT_OCR_LANGUAGE_SPEC = "eng+hin+ori";
+
 const ALLOWED_IMAGE_EXTENSIONS = [
   ".png",
   ".jpg",
@@ -65,15 +67,17 @@ export function validateImageFile(file: {
   return { ok: true };
 }
 
-export function getOcrLanguageSpec(uiLang: Language): string {
-  switch (uiLang) {
+export function getOcrLanguageSpec(mode: Language | "auto" = "auto"): string {
+  switch (mode) {
+    case "en":
+      return "eng";
     case "hi":
       return "hin+eng";
     case "or":
       return "ori+eng";
-    case "en":
+    case "auto":
     default:
-      return "eng";
+      return DEFAULT_OCR_LANGUAGE_SPEC;
   }
 }
 
@@ -257,10 +261,10 @@ function getElapsedMs(startTime: number): number {
 export async function extractTextFromImage(
   blob: Blob,
   options: {
-    language: Language;
+    language?: Language | "auto";
     signal?: AbortSignal;
     onProgress?: (p: OcrProgress) => void;
-  },
+  } = {},
 ): Promise<OcrResult> {
   if (options.signal?.aborted) {
     return { ok: false, reason: "cancelled", elapsedMs: 0 };
@@ -288,7 +292,7 @@ export async function extractTextFromImage(
   }
 
   const origin = window.location.origin;
-  const langSpec = getOcrLanguageSpec(options.language);
+  const langSpec = getOcrLanguageSpec(options.language ?? "auto");
 
   let worker: Worker | null = null;
   let cancelled = false;

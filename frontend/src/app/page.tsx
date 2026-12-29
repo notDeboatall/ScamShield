@@ -221,7 +221,6 @@ export default function HomePage() {
 
       try {
         const res = await extractTextFromImage(blob, {
-          language,
           signal: controller.signal,
           onProgress: (p) => {
             if (jobId !== ocrJobIdRef.current || controller.signal.aborted) {
@@ -288,7 +287,7 @@ export default function HomePage() {
         setNotice({ kind: "ocr_failed" });
       }
     },
-    [cancelActiveOcr, focusTextareaSoon, language],
+    [cancelActiveOcr, focusTextareaSoon],
   );
 
   const handleCancelOcr = useCallback(() => {
