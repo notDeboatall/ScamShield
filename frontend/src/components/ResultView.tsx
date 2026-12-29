@@ -127,6 +127,7 @@ export function ResultView({
           verdictKey={verdictKey}
           ariaLabel={t.scoreAriaLabel(result.risk_score)}
           outOfLabel={t.scoreOutOf}
+          resetKey={result.scan_id}
         />
 
         <div>
