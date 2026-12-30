@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchHistory } from "@/lib/api";
-import { classifyVerdict } from "@/lib/input";
+import {
+  classifyVerdict,
+  hasUnverifiedDomain,
+  isUnverifiedDomainFlag,
+} from "@/lib/input";
 import { getFlagCopy, MESSAGES } from "@/lib/i18n";
 import type { HistoryItem, Language, VerdictKey } from "@/lib/types";
 import { AlertOctagonIcon, AlertTriangleIcon, CheckCircleIcon, InfoIcon } from "./Icons";
@@ -136,16 +140,29 @@ export function HistoryView({ language, onBackToCheck }: HistoryViewProps) {
           <ul className="list-none p-0 m-0 divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
             {items.map((item) => {
               const v = classifyVerdict(item.risk_score, item.verdict);
+              const isUnverified = hasUnverifiedDomain(item.flags);
+              const isNeutralLow = v === "low" && isUnverified;
+              const warningFlags = item.flags.filter(
+                (f) => !isUnverifiedDomainFlag(f.code),
+              );
+              const warningCount = warningFlags.length;
+              const label = isNeutralLow
+                ? warningCount > 0
+                  ? t.unverifiedWithWeakLabel
+                  : t.unverifiedBadgeShort
+                : v === "low" && warningCount > 0
+                  ? t.lowWithFlagsLabel
+                  : t.statusLabel[v];
               return (
                 <li key={item.scan_id} className="py-4 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className={badgeClass(v)}>
-                      <StatusIcon verdictKey={v} />
-                      <span>
-                        {v === "low" && item.flags.length > 0
-                          ? t.lowWithFlagsLabel
-                          : t.statusLabel[v]}
-                      </span>
+                    <span className={isNeutralLow ? "status-badge status-unverified" : badgeClass(v)}>
+                      {isNeutralLow ? (
+                        <InfoIcon width={16} height={16} />
+                      ) : (
+                        <StatusIcon verdictKey={v} />
+                      )}
+                      <span>{label}</span>
                     </span>
                     <span className="text-[22px] font-bold tabular-nums text-[var(--navy)]">
                       {item.risk_score}
@@ -158,13 +175,14 @@ export function HistoryView({ language, onBackToCheck }: HistoryViewProps) {
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 secondary-text">
                     <span>{t.inputTypeLabel[item.input_type]}</span>
-                    <span>{t.historyFlagCount(item.flags.length)}</span>
+                    <span>{t.historyFlagCount(warningCount)}</span>
+                    {isUnverified && <span>{t.historyUnverifiedOnly}</span>}
                     <span>{formatDate(item.created_at, language)}</span>
                   </div>
 
-                  {item.flags.length > 0 && (
+                  {warningFlags.length > 0 && (
                     <p className="text-[15px] text-[var(--ink)] m-0">
-                      {item.flags
+                      {warningFlags
                         .map((f) => getFlagCopy(language, f.code, f.title).title)
                         .join(", ")}
                     </p>

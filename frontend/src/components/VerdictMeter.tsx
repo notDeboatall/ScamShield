@@ -10,6 +10,7 @@ interface VerdictMeterProps {
   ariaLabel: string;
   outOfLabel: string;
   resetKey?: string | number;
+  strokeColor?: string;
 }
 
 const STROKE_COLOR: Record<VerdictKey, string> = {
@@ -24,9 +25,10 @@ export function VerdictMeter({
   ariaLabel,
   outOfLabel,
   resetKey = "",
+  strokeColor,
 }: VerdictMeterProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
-  const color = STROKE_COLOR[verdictKey];
+  const color = strokeColor ?? STROKE_COLOR[verdictKey];
 
   return (
     <div className="gauge-wrap" role="img" aria-label={ariaLabel}>

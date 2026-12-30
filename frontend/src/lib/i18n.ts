@@ -68,6 +68,15 @@ export interface Messages {
   lowWithFlagsLabel: string;
   verdictHeadline: Record<VerdictKey, string>;
   lowWithFlagsHeadline: string;
+  unverifiedLabel: string;
+  unverifiedHeadline: string;
+  unverifiedWithWeakLabel: string;
+  unverifiedWithWeakHeadline: string;
+  unverifiedSummary: string;
+  unverifiedWithWeakSummary: string;
+  lowWithFlagsSummary: string;
+  unverifiedInfoHeading: string;
+  unverifiedBadgeShort: string;
   verdictSentence: Record<VerdictKey, string>;
   summaryFlagPrefix: string;
   scoreAriaLabel: (score: number) => string;
@@ -114,6 +123,7 @@ export interface Messages {
   historyErrorTitle: string;
   historyErrorBody: string;
   historyFlagCount: (n: number) => string;
+  historyUnverifiedOnly: string;
   helplineButton: string;
   helplineTitle: string;
   helplineBody: string;
@@ -224,6 +234,10 @@ const EN_FLAGS: Record<string, FlagCopy> = {
     title: "Multiple warning signs combined",
     detail: "Several high-pressure tactics appear together, which is typical of scams.",
   },
+  URL_UNVERIFIED_DOMAIN: {
+    title: "Website not verified",
+    detail: "This domain is not on our verified list of official sites. Check the address carefully before logging in or paying.",
+  },
 };
 
 const HI_FLAGS: Record<string, FlagCopy> = {
@@ -322,6 +336,11 @@ const HI_FLAGS: Record<string, FlagCopy> = {
   COMBO_HIGH_RISK: {
     title: "एक साथ कई ख़तरनाक संकेत",
     detail: "यहाँ दबाव बनाने की कई चालें एक साथ हैं, जो अक्सर ठगी में दिखती हैं।",
+  },
+  // UNREVIEWED:
+  URL_UNVERIFIED_DOMAIN: {
+    title: "वेबसाइट सत्यापित नहीं है",
+    detail: "यह डोमेन हमारी आधिकारिक वेबसाइटों की सत्यापित सूची में नहीं है। लॉग इन करने या भुगतान करने से पहले पते की ध्यान से जाँच करें।",
   },
 };
 
@@ -422,6 +441,11 @@ const OR_FLAGS: Record<string, FlagCopy> = {
     title: "ଏକସଙ୍ଗେ ଅନେକ ବିପଜ୍ଜନକ ଚିହ୍ନ",
     detail: "ଏଠାରେ ଚାପ ଦେବାର ଅନେକ କୌଶଳ ଏକାଠି ଅଛି, ଯାହା ସାଧାରଣତଃ ଠକେଇରେ ଦେଖାଯାଏ।",
   },
+  // UNREVIEWED:
+  URL_UNVERIFIED_DOMAIN: {
+    title: "ୱେବସାଇଟ୍ ଯାଞ୍ଚ ହୋଇନାହିଁ",
+    detail: "ଏହି ଡୋମେନ୍ ଆମର ଯାଞ୍ଚ ହୋଇଥିବା ଆଧିକାରିକ ସାଇଟ୍ ତାଲିକାରେ ନାହିଁ। ଲଗ୍ ଇନ୍ କରିବା କିମ୍ବା ଟଙ୍କା ଦେବା ପୂର୍ବରୁ ଠିକଣାକୁ ଭଲ ଭାବେ ଯାଞ୍ଚ କରନ୍ତୁ।",
+  },
 };
 
 export const MESSAGES: Record<Language, Messages> = {
@@ -500,6 +524,15 @@ export const MESSAGES: Record<Language, Messages> = {
       high: "Stop — strong scam warning signs",
     },
     lowWithFlagsHeadline: "Low risk — minor warning signs found, not a guarantee",
+    unverifiedLabel: "Website not verified",
+    unverifiedHeadline: "Website not verified",
+    unverifiedWithWeakLabel: "Website not verified — minor warning",
+    unverifiedWithWeakHeadline: "Website not verified — minor warning found",
+    unverifiedSummary: "This domain is not on our verified official list. No other warning signs were found, but verify it yourself before logging in or paying.",
+    unverifiedWithWeakSummary: "This domain is not on our verified official list, and a minor warning was found. Check it carefully before continuing.",
+    lowWithFlagsSummary: "A minor warning sign was found. Review it carefully before continuing.",
+    unverifiedInfoHeading: "Website status",
+    unverifiedBadgeShort: "Website not verified",
     verdictSentence: {
       low: "Our offline rules did not spot known tricks here. New scams still exist, so verify the sender yourself.",
       caution: "This shows signs commonly seen in fraud messages or payment requests. Verify through an official app or number.",
@@ -567,6 +600,7 @@ export const MESSAGES: Record<Language, Messages> = {
     historyErrorTitle: "Could not load history",
     historyErrorBody: "The backend service could not be reached. Make sure it is running and try again.",
     historyFlagCount: (n) => (n === 1 ? "1 warning" : `${n} warnings`),
+    historyUnverifiedOnly: "Not verified",
     helplineButton: "Call 1930",
     helplineTitle: "India cybercrime helpline",
     helplineBody: "If you already paid money or shared your OTP/PIN, contact your bank immediately and report the fraud to 1930.",
@@ -654,6 +688,16 @@ export const MESSAGES: Record<Language, Messages> = {
       high: "रुकें — ठगी के गंभीर संकेत मिले",
     },
     lowWithFlagsHeadline: "कम जोखिम — कुछ छोटे संकेत मिले, यह गारंटी नहीं है",
+    // UNREVIEWED:
+    unverifiedLabel: "वेबसाइट सत्यापित नहीं है",
+    unverifiedHeadline: "वेबसाइट सत्यापित नहीं है",
+    unverifiedWithWeakLabel: "वेबसाइट सत्यापित नहीं है — हल्की चेतावनी",
+    unverifiedWithWeakHeadline: "वेबसाइट सत्यापित नहीं है — हल्की चेतावनी मिली",
+    unverifiedSummary: "यह डोमेन हमारी सत्यापित आधिकारिक सूची में नहीं है। कोई अन्य चेतावनी संकेत नहीं मिला, लेकिन लॉग इन करने या भुगतान करने से पहले इसकी खुद जाँच करें।",
+    unverifiedWithWeakSummary: "यह डोमेन हमारी सत्यापित आधिकारिक सूची में नहीं है, और एक हल्की चेतावनी मिली है। आगे बढ़ने से पहले इसकी ध्यान से जाँच करें।",
+    lowWithFlagsSummary: "एक हल्का चेतावनी संकेत मिला है। आगे बढ़ने से पहले इसे ध्यान से देखें।",
+    unverifiedInfoHeading: "वेबसाइट की स्थिति",
+    unverifiedBadgeShort: "वेबसाइट सत्यापित नहीं है",
     verdictSentence: {
       low: "हमारे ऑफ़लाइन नियमों में कोई ज्ञात चाल नहीं मिली। नई ठगी हो सकती है, इसलिए भेजने वाले की खुद जाँच करें।",
       caution: "इसमें धोखाधड़ी वाले संदेशों या भुगतान अनुरोधों जैसे संकेत दिखते हैं। आधिकारिक ऐप या नंबर से पुष्टि करें।",
@@ -721,6 +765,8 @@ export const MESSAGES: Record<Language, Messages> = {
     historyErrorTitle: "इतिहास लोड नहीं हो सका",
     historyErrorBody: "बैकएंड सेवा से संपर्क नहीं हो सका। सेवा चालू करके फिर कोशिश करें।",
     historyFlagCount: (n) => `${n} चेतावनी`,
+    // UNREVIEWED:
+    historyUnverifiedOnly: "सत्यापित नहीं",
     helplineButton: "1930 पर कॉल करें",
     helplineTitle: "भारत साइबर अपराध हेल्पलाइन",
     helplineBody: "यदि पैसे जा चुके हैं या OTP/PIN साझा हो गया है, तो तुरंत अपने बैंक को सूचना दें और 1930 पर शिकायत करें।",
@@ -808,6 +854,16 @@ export const MESSAGES: Record<Language, Messages> = {
       high: "ଅଟକନ୍ତୁ — ଠକେଇର ଗମ୍ଭୀର ଚିହ୍ନ ମିଳିଛି",
     },
     lowWithFlagsHeadline: "କମ୍ ବିପଦ — କିଛି ସାମାନ୍ୟ ଚିହ୍ନ ମିଳିଛି, ଏହା ଗ୍ୟାରେଣ୍ଟି ନୁହେଁ",
+    // UNREVIEWED:
+    unverifiedLabel: "ୱେବସାଇଟ୍ ଯାଞ୍ଚ ହୋଇନାହିଁ",
+    unverifiedHeadline: "ୱେବସାଇଟ୍ ଯାଞ୍ଚ ହୋଇନାହିଁ",
+    unverifiedWithWeakLabel: "ୱେବସାଇଟ୍ ଯାଞ୍ଚ ହୋଇନାହିଁ — ସାମାନ୍ୟ ସତର୍କତା",
+    unverifiedWithWeakHeadline: "ୱେବସାଇଟ୍ ଯାଞ୍ଚ ହୋଇନାହିଁ — ସାମାନ୍ୟ ସତର୍କତା ମିଳିଛି",
+    unverifiedSummary: "ଏହି ଡୋମେନ୍ ଆମର ଯାଞ୍ଚ ହୋଇଥିବା ଆଧିକାରିକ ତାଲିକାରେ ନାହିଁ। ଅନ୍ୟ କୌଣସି ସତର୍କତା ଚିହ୍ନ ମିଳିନାହିଁ, ତଥାପି ଲଗ୍ ଇନ୍ କରିବା ବା ଟଙ୍କା ଦେବା ପୂର୍ବରୁ ନିଜେ ଯାଞ୍ଚ କରନ୍ତୁ।",
+    unverifiedWithWeakSummary: "ଏହି ଡୋମେନ୍ ଆମର ଯାଞ୍ଚ ହୋଇଥିବା ଆଧିକାରିକ ତାଲିକାରେ ନାହିଁ, ଏବଂ ଏକ ସାମାନ୍ୟ ସତର୍କତା ମିଳିଛି। ଆଗକୁ ବଢ଼ିବା ପୂର୍ବରୁ ସାବଧାନରେ ଯାଞ୍ଚ କରନ୍ତୁ।",
+    lowWithFlagsSummary: "ଏକ ସାମାନ୍ୟ ସତର୍କତା ଚିହ୍ନ ମିଳିଛି। ଆଗକୁ ବଢ଼ିବା ପୂର୍ବରୁ ଭଲ ଭାବେ ଦେଖନ୍ତୁ।",
+    unverifiedInfoHeading: "ୱେବସାଇଟ୍ ସ୍ଥିତି",
+    unverifiedBadgeShort: "ୱେବସାଇଟ୍ ଯାଞ୍ଚ ହୋଇନାହିଁ",
     verdictSentence: {
       low: "ଆମର ଅଫଲାଇନ୍ ନିୟମରେ କୌଣସି ଜଣାଶୁଣା ଠକେଇ ମିଳିନାହିଁ। ନୂଆ ଠକେଇ ଥାଇପାରେ, ତେଣୁ ପ୍ରେରକଙ୍କୁ ନିଜେ ଯାଞ୍ଚ କରନ୍ତୁ।",
       caution: "ଏଥିରେ ଠକେଇ ବାର୍ତ୍ତା କିମ୍ବା ପେମେଣ୍ଟ ଅନୁରୋଧ ପରି ଚିହ୍ନ ଅଛି। ଆଧିକାରିକ ଆପ୍ କିମ୍ବା ନମ୍ବରରୁ ଯାଞ୍ଚ କରନ୍ତୁ।",
@@ -875,6 +931,8 @@ export const MESSAGES: Record<Language, Messages> = {
     historyErrorTitle: "ଇତିହାସ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",
     historyErrorBody: "ବ୍ୟାକଏଣ୍ଡ ସେବା ସହ ସଂଯୋଗ ହେଲାନାହିଁ। ସେବା ଚାଲୁ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
     historyFlagCount: (n) => `${n} ସତର୍କତା`,
+    // UNREVIEWED:
+    historyUnverifiedOnly: "ଯାଞ୍ଚ ହୋଇନାହିଁ",
     helplineButton: "1930 କୁ କଲ୍ କରନ୍ତୁ",
     helplineTitle: "ଭାରତ ସାଇବର ଅପରାଧ ହେଲ୍ପଲାଇନ୍",
     helplineBody: "ଯଦି ଟଙ୍କା ଚାଲିଯାଇଛି କିମ୍ବା OTP/PIN ଦେଇଦେଇଛନ୍ତି, ତେବେ ତୁରନ୍ତ ବ୍ୟାଙ୍କକୁ ଜଣାନ୍ତୁ ଏବଂ 1930 ରେ ଅଭିଯୋଗ କରନ୍ତୁ।",
