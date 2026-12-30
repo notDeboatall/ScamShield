@@ -69,6 +69,7 @@ body {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--navy);
+  overflow-wrap: break-word;
   margin: 0;
 }
 
@@ -120,16 +121,17 @@ body {
 
 .btn-base {
   min-height: 52px;
-  padding: 0 24px;
+  padding: 10px 24px;
   border-radius: 6px;
   font-family: inherit;
   font-size: 17px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  text-align: center;
   cursor: pointer;
   text-decoration: none;
   transition: background-color 180ms ease, border-color 180ms ease, transform 120ms ease;
@@ -197,12 +199,15 @@ body {
 .status-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 4px 12px;
+  max-width: 100%;
+  padding: 6px 12px;
   border-radius: 6px;
   font-size: 15px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
+  text-align: left;
 }
 
 .status-high {
@@ -227,11 +232,14 @@ body {
 
 .hl-mark {
   border-radius: 4px;
-  padding: 1px 4px;
+  padding: 2px 4px;
   font-weight: 600;
   color: var(--ink);
   border-bottom: 3px solid var(--high);
   background-color: var(--high-bg);
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .hl-mark-caution {
@@ -253,17 +261,18 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: 22px;
+  height: 22px;
   padding: 0 5px;
   margin-left: 4px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1;
   color: #ffffff;
   background-color: var(--high);
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
 }
 
 .hl-num-caution {
@@ -398,6 +407,36 @@ details summary::-webkit-details-marker {
 
 details[open] .summary-chevron {
   transform: rotate(180deg);
+}
+
+/* Devanagari and Odia need extra vertical room so matras never clip. */
+:is(:lang(hi), :lang(or)) body {
+  line-height: 1.7;
+}
+
+:is(:lang(hi), :lang(or)) .h1-title {
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+
+:is(:lang(hi), :lang(or)) .h2-title,
+:is(:lang(hi), :lang(or)) .h3-title {
+  line-height: 1.45;
+}
+
+:is(:lang(hi), :lang(or)) .status-badge,
+:is(:lang(hi), :lang(or)) .btn-base {
+  line-height: 1.45;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+:is(:lang(hi), :lang(or)) .checked-msg {
+  line-height: 2.25;
+}
+
+:is(:lang(hi), :lang(or)) .hl-mark {
+  padding: 3px 5px;
 }
 
 @media (prefers-reduced-motion: reduce) {

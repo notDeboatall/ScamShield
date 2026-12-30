@@ -197,7 +197,7 @@ export function ResultView({
           {verdictHeadline}
         </h1>
 
-        <p className="text-[17px] text-[var(--ink)] max-w-[56ch] mx-auto m-0">
+        <p className="text-[17px] leading-relaxed text-[var(--ink)] max-w-[54ch] mx-auto m-0">
           {verdictSummary}
         </p>
       </section>
@@ -208,29 +208,29 @@ export function ResultView({
           {t.nextStepsHeading}
         </h2>
 
-        <ol className="list-none p-0 m-0 space-y-3">
+        <ol className="list-none p-0 m-0 space-y-4">
           {allNextSteps.map((step, idx) => (
-            <li key={idx} className="flex items-start gap-3 text-[17px] text-[var(--ink)]">
+            <li key={idx} className="flex items-start gap-3.5 text-[18px] leading-relaxed text-[var(--ink)]">
               <span
                 aria-hidden="true"
-                className="inline-flex items-center justify-center w-7 h-7 rounded-[4px] bg-[var(--navy)] text-white text-[14px] font-bold shrink-0 mt-0.5 tabular-nums"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] bg-[var(--navy)] text-white text-[15px] font-bold shrink-0 mt-0.5 tabular-nums"
               >
                 {idx + 1}
               </span>
-              <span>{step}</span>
+              <span className="min-w-0 break-words">{step}</span>
             </li>
           ))}
         </ol>
 
         {verdictKey === "high" ? (
-          <div className="mt-4">
+          <div className="pt-1">
             <a href="tel:1930" className="btn-base btn-emergency w-full sm:w-auto">
-              <PhoneIcon width={18} height={18} />
+              <PhoneIcon width={18} height={18} className="shrink-0" />
               <span>{t.nextStepsPrimary.high}</span>
             </a>
           </div>
         ) : canReviewHighlights ? (
-          <div className="mt-4">
+          <div className="pt-1">
             <button
               type="button"
               onClick={scrollToChecked}
@@ -244,7 +244,11 @@ export function ResultView({
 
       {/* 3. What you checked */}
       <section className="space-y-4" aria-labelledby="checked-heading">
-        <h2 id="checked-heading" tabIndex={-1} className="h2-title focus-ring rounded-[4px]">
+        <h2
+          id="checked-heading"
+          tabIndex={-1}
+          className="h2-title focus-ring rounded-[4px] scroll-mt-5"
+        >
           {t.whatYouCheckedHeading}
         </h2>
         <HighlightedInput
@@ -262,28 +266,30 @@ export function ResultView({
             {t.whyRiskyHeading}
           </h2>
 
-          <ol className="list-none p-0 m-0 space-y-3">
+          <ol className="list-none p-0 m-0 rounded-[8px] border border-[var(--line)] bg-[var(--card)] divide-y divide-[var(--line)]">
             {warningFlags.map((flag, idx) => {
               const num = hasMatches ? (flagNumberMap.get(flag.code) ?? idx + 1) : idx + 1;
               const copy = getFlagCopy(language, flag.code, flag.title);
               return (
                 <li
                   key={flag.code}
-                  className="surface-card !p-4 flex items-start gap-4"
+                  className="p-4 sm:p-5 flex items-start gap-4"
                 >
                   <span
-                    className="inline-flex items-center justify-center w-7 h-7 rounded-[4px] text-white text-[14px] font-bold shrink-0 mt-0.5 tabular-nums"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-white text-[15px] font-bold shrink-0 mt-0.5 tabular-nums"
                     style={{ backgroundColor: warningNumberBg(flag.severity) }}
                     aria-hidden="true"
                   >
                     {num}
                   </span>
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="h3-title">
+                  <div className="min-w-0 space-y-1.5">
+                    <h3 className="h3-title break-words">
                       <span className="sr-only">{num}. </span>
                       {copy.title}
                     </h3>
-                    <p className="text-[16px] text-[var(--ink)] m-0">{copy.detail}</p>
+                    <p className="text-[17px] leading-relaxed text-[var(--ink)] m-0 break-words">
+                      {copy.detail}
+                    </p>
                   </div>
                 </li>
               );
@@ -327,9 +333,19 @@ export function ResultView({
         <h2 id="do-not-heading" className="h2-title">
           {t.doNotHeading}
         </h2>
-        <ul className="list-disc m-0 pl-5 space-y-2 text-[16px] text-[var(--ink)]">
+        <ul
+          className="list-disc m-0 pl-9 pr-4 py-4 space-y-2.5 text-[17px] leading-relaxed text-[var(--ink)] border-l-4 bg-[var(--card)] rounded-r-[8px]"
+          style={{
+            borderLeftColor:
+              verdictKey === "high"
+                ? "var(--high)"
+                : verdictKey === "caution"
+                  ? "var(--warn)"
+                  : "var(--line)",
+          }}
+        >
           {doNotList.map((item, idx) => (
-            <li key={idx}>{item}</li>
+            <li key={idx} className="break-words">{item}</li>
           ))}
         </ul>
       </section>
@@ -346,7 +362,7 @@ export function ResultView({
             />
           </summary>
           <div className="pt-3 pb-2 space-y-4 secondary-text">
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 m-0">
+            <dl className="grid grid-cols-1 sm:grid-cols-[minmax(160px,auto)_1fr] gap-x-6 gap-y-2 m-0">
               <dt className="min-w-0 break-words font-medium text-[var(--muted)]">
                 {t.techScanId}
               </dt>

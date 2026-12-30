@@ -154,9 +154,16 @@ export function Helpline({ language }: HelplineProps) {
                 onClick={handleCopy}
                 className="btn-base btn-secondary !min-h-[48px] !px-4 !text-[15px]"
               >
-                <CopyIcon width={16} height={16} />
+                <CopyIcon width={16} height={16} className="shrink-0" />
                 <span>{copyLabel}</span>
               </button>
+              <span className="sr-only" role="status" aria-live="polite">
+                {copyStatus === "copied"
+                  ? t.helplineCopied
+                  : copyStatus === "failed"
+                    ? t.helplineCopyFailed
+                    : ""}
+              </span>
             </div>
 
             <div className="flex flex-col gap-2">

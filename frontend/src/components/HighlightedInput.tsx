@@ -40,7 +40,7 @@ export function HighlightedInput({
       {upi && upi.validScheme && (
         <div
           aria-label={t.upiFlowLabel}
-          className="rounded-[8px] border border-[var(--line)] bg-[var(--card)] p-4 flex flex-wrap items-center gap-3 text-[16px]"
+          className="rounded-[8px] border border-[var(--line)] bg-[var(--card)] p-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[17px]"
         >
           <span className="font-semibold text-[var(--navy)]">{t.upiYou}</span>
           <ArrowRightIcon width={18} height={18} className="text-[var(--muted)] shrink-0" />
@@ -70,10 +70,7 @@ export function HighlightedInput({
           seg.numbers.length === 0 ? (
             <span key={idx}>{seg.text}</span>
           ) : (
-            <mark
-              key={idx}
-              className={`${markClass(seg.severity)} ${seg.text.length <= 24 ? "whitespace-nowrap" : "break-words"}`}
-            >
+            <mark key={idx} className={markClass(seg.severity)}>
               <span>{seg.text}</span>
               <span
                 className={numClass(seg.severity)}
