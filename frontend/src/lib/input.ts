@@ -9,7 +9,7 @@ import type {
 
 const SINGLE_SCHEME_URL_RE = /^(?:https?|hxxps?):\/\/\S+$/i;
 const SINGLE_BARE_URL_RE =
-  /^(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.|\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)))+[a-z]{2,24}(?:\/\S*)?$/i;
+  /^(?:www\.)?(?:[\p{L}\p{N}\p{M}](?:[\p{L}\p{N}\p{M}-]{0,61}[\p{L}\p{N}\p{M}])?(?:\.|\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)))+\p{L}[\p{L}\p{M}]{1,23}(?:\/\S*)?$/iu;
 const SINGLE_IP_URL_RE = /^(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:\/\S*)?$/;
 const PHONE_ONLY_RE = /^(?:\(\+?|\+)?\d[\d\s\-()]{6,18}[\d)]$/;
 
@@ -174,4 +174,30 @@ export function buildFlagNumberMap(flags: AnalyzeFlag[]): Map<string, number> {
   const map = new Map<string, number>();
   flags.forEach((f, idx) => map.set(f.code, idx + 1));
   return map;
+}
+
+export function isUnverifiedDomainFlag(code: string): boolean {
+  return code === "URL_UNVERIFIED_DOMAIN";
+}
+
+export function hasUnverifiedDomain(flags: { code: string }[]): boolean {
+  return flags.some((f) => isUnverifiedDomainFlag(f.code));
+}
+
+export function hasRealWarningFlags(flags: { code: string }[]): boolean {
+  return flags.some((f) => !isUnverifiedDomainFlag(f.code));
+}
+
+export function hasHighlightMatches(flags: AnalyzeFlag[]): boolean {
+  return flags.some(
+    (flag) =>
+      flag.code !== "COMBO_HIGH_RISK" &&
+      (flag.matches ?? []).some(
+        (m) =>
+          Number.isInteger(m.start) &&
+          Number.isInteger(m.end) &&
+          m.start >= 0 &&
+          m.end > m.start,
+      ),
+  );
 }

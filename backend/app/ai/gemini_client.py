@@ -84,9 +84,12 @@ def _sanitize_flags(flags: object) -> list[dict]:
     for flag in flags:
         if not isinstance(flag, dict):
             continue
+        code = normalizer.redact(str(flag.get("code", "")))[:64]
+        if code.strip() == "URL_UNVERIFIED_DOMAIN":
+            continue
         sanitized.append(
             {
-                "code": normalizer.redact(str(flag.get("code", "")))[:64],
+                "code": code,
                 "title": normalizer.redact(str(flag.get("title", "")))[:160],
                 "severity": normalizer.redact(str(flag.get("severity", "")))[:16],
             }

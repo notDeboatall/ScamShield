@@ -36,6 +36,9 @@
   --warn-bg: #fef3c7;
   --low: #067647;
   --low-bg: #e7f6ec;
+  --unverified: #334155;
+  --unverified-bg: #f1f5f9;
+  --unverified-border: #cbd5e1;
 }
 
 *,
@@ -217,6 +220,11 @@ body {
   color: var(--low);
 }
 
+.status-unverified {
+  background-color: var(--unverified-bg);
+  color: var(--unverified);
+}
+
 .hl-mark {
   border-radius: 4px;
   padding: 1px 4px;
@@ -234,6 +242,11 @@ body {
 .hl-mark-low {
   border-bottom-color: #475569;
   background-color: #f1f5f9;
+}
+
+.hl-mark-unverified {
+  border-bottom-color: #64748b;
+  background-color: var(--unverified-bg);
 }
 
 .hl-num {
@@ -258,6 +271,10 @@ body {
 }
 
 .hl-num-low {
+  background-color: #475569;
+}
+
+.hl-num-unverified {
   background-color: #475569;
 }
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 SUPPORTED_LANGUAGES = ("en", "hi", "or")
+_INFO_FLAG_CODES = frozenset({"URL_UNVERIFIED_DOMAIN"})
 
 _COPY: dict[str, dict[str, dict[str, object]]] = {
     "en": {
@@ -11,6 +12,18 @@ _COPY: dict[str, dict[str, dict[str, object]]] = {
                 "No known warning signs were found in this check. "
                 "This does not guarantee it is genuine, so stay alert."
             ),
+            "summary_unverified": (
+                "This website is not on our verified official list. "
+                "No other warning signs were found, but verify it yourself before paying or logging in."
+            ),
+            "summary_minor_one": (
+                "A minor warning sign was found ({count}). Review it before proceeding."
+            ),
+            "summary_minor_many": (
+                "Minor warning signs were found ({count}). Review them before proceeding."
+            ),
+            "summary_flags": " Warning signs: {titles}.",
+            "summary_unverified_note": " This website is not on our verified official list.",
             "do_not_do": [
                 "Do not share your UPI PIN, OTP, or bank password with anyone.",
                 "Do not rush to approve a payment request you did not start.",
@@ -61,6 +74,18 @@ _COPY: dict[str, dict[str, dict[str, object]]] = {
                 "इस जाँच में कोई ज्ञात चेतावनी संकेत नहीं मिला। "
                 "इसका अर्थ यह नहीं है कि यह पूरी तरह असली है, इसलिए हमेशा सतर्क रहें।"
             ),
+            "summary_unverified": (
+                "यह वेबसाइट हमारी सत्यापित आधिकारिक सूची में नहीं है। "
+                "कोई अन्य चेतावनी संकेत नहीं मिला, लेकिन भुगतान या लॉग इन करने से पहले खुद जाँच कर लें।"
+            ),
+            "summary_minor_one": (
+                "इस जाँच में एक मामूली चेतावनी संकेत ({count}) मिला है। आगे बढ़ने से पहले इसकी जाँच करें।"
+            ),
+            "summary_minor_many": (
+                "इस जाँच में कुछ मामूली चेतावनी संकेत ({count}) मिले हैं। आगे बढ़ने से पहले इनकी जाँच करें।"
+            ),
+            "summary_flags": " संकेत: {titles}।",
+            "summary_unverified_note": " यह वेबसाइट हमारी सत्यापित आधिकारिक सूची में नहीं है।",
             "do_not_do": [
                 "अपना UPI PIN, OTP या बैंक पासवर्ड किसी के साथ साझा न करें।",
                 "जिस भुगतान अनुरोध को आपने शुरू नहीं किया है, उसे जल्दी में स्वीकार न करें।",
@@ -111,6 +136,18 @@ _COPY: dict[str, dict[str, dict[str, object]]] = {
                 "ଏହି ଯାଞ୍ଚରେ କୌଣସି ଜଣାଶୁଣା ସତର୍କତା ଚିହ୍ନ ମିଳିନାହିଁ। "
                 "ଏହାର ଅର୍ଥ ନୁହେଁ ଯେ ଏହା ସମ୍ପୂର୍ଣ୍ଣ ଅସଲି, ତେଣୁ ସର୍ବଦା ସତର୍କ ରୁହନ୍ତୁ।"
             ),
+            "summary_unverified": (
+                "ଏହି ୱେବସାଇଟ୍ ଆମର ଯାଞ୍ଚ ହୋଇଥିବା ଆଧିକାରିକ ତାଲିକାରେ ନାହିଁ। "
+                "ଅନ୍ୟ କୌଣସି ସତର୍କତା ଚିହ୍ନ ମିଳିନାହିଁ, କିନ୍ତୁ ପେମେଣ୍ଟ କିମ୍ବା ଲଗ୍ ଇନ୍ କରିବା ପୂର୍ବରୁ ନିଜେ ଯାଞ୍ଚ କରିନିଅନ୍ତୁ।"
+            ),
+            "summary_minor_one": (
+                "ଏହି ଯାଞ୍ଚରେ ଏକ ସାମାନ୍ୟ ସତର୍କତା ଚିହ୍ନ ({count}) ମିଳିଛି। ଆଗକୁ ବଢିବା ପୂର୍ବରୁ ଏହାକୁ ଯାଞ୍ଚ କରନ୍ତୁ।"
+            ),
+            "summary_minor_many": (
+                "ଏହି ଯାଞ୍ଚରେ କିଛି ସାମାନ୍ୟ ସତର୍କତା ଚିହ୍ନ ({count}) ମିଳିଛି। ଆଗକୁ ବଢିବା ପୂର୍ବରୁ ଏଗୁଡ଼ିକୁ ଯାଞ୍ଚ କରନ୍ତୁ।"
+            ),
+            "summary_flags": " ଚିହ୍ନ: {titles}।",
+            "summary_unverified_note": " ଏହି ୱେବସାଇଟ୍ ଆମର ଯାଞ୍ଚ ହୋଇଥିବା ଆଧିକାରିକ ତାଲିକାରେ ନାହିଁ।",
             "do_not_do": [
                 "ଆପଣଙ୍କ UPI PIN, OTP କିମ୍ବା ବ୍ୟାଙ୍କ ପାସୱାର୍ଡ କାହା ସହିତ ବାଣ୍ଟନ୍ତୁ ନାହିଁ।",
                 "ଆପଣ ଆରମ୍ଭ କରିନଥିବା କୌଣସି ପେମେଣ୍ଟ ଅନୁରୋଧକୁ ତରବରିଆ ଭାବେ ଗ୍ରହଣ କରନ୍ତୁ ନାହିଁ।",
@@ -198,12 +235,30 @@ def explain(flags: list[dict], verdict: str, language: str) -> dict:
     copy = _COPY[lang][level]
 
     valid_flags = [f for f in flags if isinstance(f, dict)] if isinstance(flags, list) else []
-    count = len(valid_flags)
-    summary_template = str(copy["summary"])
-    summary = summary_template.format(count=count)
+    warning_flags = [
+        f for f in valid_flags if str(f.get("code", "")).strip() not in _INFO_FLAG_CODES
+    ]
+    has_unverified = any(
+        str(f.get("code", "")).strip() == "URL_UNVERIFIED_DOMAIN" for f in valid_flags
+    )
+    count = len(warning_flags)
 
-    if level in ("medium", "high"):
-        titles = _extract_titles(valid_flags)
+    if level == "low":
+        if warning_flags:
+            key = "summary_minor_one" if count == 1 else "summary_minor_many"
+            summary = str(copy[key]).format(count=count)
+            titles = _extract_titles(warning_flags)
+            if titles:
+                summary += str(copy["summary_flags"]).format(titles=titles)
+            if has_unverified:
+                summary += str(copy["summary_unverified_note"])
+        elif has_unverified:
+            summary = str(copy["summary_unverified"])
+        else:
+            summary = str(copy["summary"]).format(count=count)
+    else:
+        summary = str(copy["summary"]).format(count=count)
+        titles = _extract_titles(warning_flags)
         if titles:
             summary += str(copy["summary_flags"]).format(titles=titles)
 

@@ -8,7 +8,19 @@ from .normalizer import Span, identity_spans, lower_with_map, span_for_slice
 from .upi_parser import inspect_upi_with_matches
 from .url_inspector import inspect_url_with_matches, is_official_domain
 
-_DOMAIN_CHAR = r"a-zA-Z0-9\u0370-\u052F"
+_DOMAIN_CHAR = (
+    r"a-zA-Z0-9"
+    r"\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F"
+    r"\u0250-\u02AF"
+    r"\u0370-\u052F"
+    r"\u0900-\u0963\u0966-\u097F"
+    r"\u0B00-\u0B7F"
+    r"\u1D00-\u1DBF"
+    r"\u1E00-\u1EFF"
+    r"\uA720-\uA7FF"
+    r"\uFF00-\uFFEF"
+    r"\u200B-\u200F\u202A-\u202E\uFEFF"
+)
 _UPI_LINK_RE = re.compile(r"upi://[^\s<>\"'\]\)]+", re.IGNORECASE)
 _HTTP_URL_RE = re.compile(r"https?://[^\s<>\"'\]\)]+", re.IGNORECASE)
 _BARE_DOMAIN_RE = re.compile(
@@ -270,6 +282,7 @@ def _extract_links(
     text: str,
     text_spans: list[Span],
     rules: dict,
+    raw_text: str | None = None,
 ) -> tuple[list[tuple[str, list[Span]]], list[tuple[str, list[Span]]], list[tuple[int, int]]]:
     """Extract UPI links, URLs (with spans), and spans of official URLs."""
     used: list[tuple[int, int]] = []
@@ -329,6 +342,11 @@ def _extract_links(
         is_official = is_official_domain(host, official_domains)
         is_shortener = any(host == s or host.endswith("." + s) for s in shorteners)
         has_non_ascii_host = not host.isascii()
+        if not has_non_ascii_host and raw_text is not None:
+            host_part_len = len(raw_url.split("/", 1)[0])
+            h_sp = span_for_slice(text_spans, start, start + host_part_len)
+            if h_sp is not None and 0 <= h_sp[0] < h_sp[1] <= len(raw_text):
+                has_non_ascii_host = not raw_text[h_sp[0] : h_sp[1]].isascii()
         looks_like_url = (
             "/" in raw_url
             or host.startswith("www.")
@@ -363,6 +381,7 @@ def inspect_text_with_matches(
     text: str,
     rules: dict,
     spans: list[Span] | None = None,
+    raw_text: str | None = None,
 ) -> dict[str, list[Span]]:
     """Return triggered text flag codes mapped to original-text highlight spans."""
     text_spans = identity_spans(text) if spans is None else spans
@@ -371,7 +390,9 @@ def inspect_text_with_matches(
     def _merge(code: str, new_spans: list[Span]) -> None:
         flag_spans.setdefault(code, []).extend(new_spans)
 
-    upi_links, urls, official_spans = _extract_links(text, text_spans, rules)
+    upi_links, urls, official_spans = _extract_links(
+        text, text_spans, rules, raw_text=raw_text
+    )
     masked = _mask_spans(text, official_spans)
     text_lower, lower_spans = lower_with_map(masked, text_spans)
     normalized_text = text_lower.replace("\u2019", "'")
@@ -462,7 +483,9 @@ def inspect_text_with_matches(
             _merge(code, new_spans)
 
     for url_text, url_spans in urls:
-        for code, new_spans in inspect_url_with_matches(url_text, rules, url_spans).items():
+        for code, new_spans in inspect_url_with_matches(
+            url_text, rules, url_spans, raw_text=raw_text
+        ).items():
             _merge(code, new_spans)
 
     return flag_spans

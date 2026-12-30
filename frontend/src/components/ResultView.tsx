@@ -1,13 +1,21 @@
 "use client";
 
 import type { AnalyzeResponse, InputType, Language, Severity, VerdictKey } from "@/lib/types";
-import { classifyVerdict } from "@/lib/input";
+import {
+  buildFlagNumberMap,
+  classifyVerdict,
+  hasHighlightMatches,
+  hasRealWarningFlags,
+  hasUnverifiedDomain,
+  isUnverifiedDomainFlag,
+} from "@/lib/input";
 import { getFlagCopy, MESSAGES } from "@/lib/i18n";
 import {
   AlertOctagonIcon,
   AlertTriangleIcon,
   CheckCircleIcon,
   ChevronDownIcon,
+  InfoIcon,
   PhoneIcon,
 } from "./Icons";
 import { HighlightedInput } from "./HighlightedInput";
@@ -39,7 +47,23 @@ const PANEL_STYLE: Record<VerdictKey, { bg: string; border: string; badgeClass: 
   },
 };
 
-function StatusIcon({ verdictKey }: { verdictKey: VerdictKey }) {
+const UNVERIFIED_PANEL_STYLE = {
+  bg: "var(--unverified-bg)",
+  border: "var(--unverified-border)",
+  badgeClass: "status-badge status-unverified",
+};
+
+const CONTRADICTORY_LOW_SUMMARY_RE =
+  /no (?:known )?warning|no suspicious|didn't spot|did not spot|कोई (?:ज्ञात )?चेतावनी नहीं|କୌଣସି (?:ଜଣାଶୁଣା )?ସତର୍କତା.*ନାହିଁ/i;
+
+function StatusIcon({
+  verdictKey,
+  isUnverified,
+}: {
+  verdictKey: VerdictKey;
+  isUnverified?: boolean;
+}) {
+  if (isUnverified) return <InfoIcon width={18} height={18} />;
   if (verdictKey === "high") return <AlertOctagonIcon width={18} height={18} />;
   if (verdictKey === "caution") return <AlertTriangleIcon width={18} height={18} />;
   return <CheckCircleIcon width={18} height={18} />;
@@ -60,13 +84,27 @@ export function ResultView({
 }: ResultViewProps) {
   const t = MESSAGES[language];
   const verdictKey = classifyVerdict(result.risk_score, result.verdict);
-  const style = PANEL_STYLE[verdictKey];
-  const verdictLabel =
-    verdictKey === "low" && result.flags.length > 0
+  const isUnverified = hasUnverifiedDomain(result.flags);
+  const unverifiedFlag = result.flags.find((f) => isUnverifiedDomainFlag(f.code));
+  const warningFlags = result.flags.filter((f) => !isUnverifiedDomainFlag(f.code));
+  const hasWarnings = hasRealWarningFlags(result.flags);
+  const isNeutralLow = verdictKey === "low" && isUnverified;
+  const hasMatches = hasHighlightMatches(result.flags);
+  const canReviewHighlights = inputType === "upi_qr" || hasMatches;
+  const flagNumberMap = buildFlagNumberMap(result.flags);
+  const style = isNeutralLow ? UNVERIFIED_PANEL_STYLE : PANEL_STYLE[verdictKey];
+  const verdictLabel = isNeutralLow
+    ? hasWarnings
+      ? t.unverifiedWithWeakLabel
+      : t.unverifiedLabel
+    : verdictKey === "low" && hasWarnings
       ? t.lowWithFlagsLabel
       : t.statusLabel[verdictKey];
-  const verdictHeadline =
-    verdictKey === "low" && result.flags.length > 0
+  const verdictHeadline = isNeutralLow
+    ? hasWarnings
+      ? t.unverifiedWithWeakHeadline
+      : t.unverifiedHeadline
+    : verdictKey === "low" && hasWarnings
       ? t.lowWithFlagsHeadline
       : t.verdictHeadline[verdictKey];
 
@@ -76,7 +114,24 @@ export function ResultView({
   // Replace backend's embedded English flag titles inside explanation.summary
   // when rendering offline HI/OR templates so no stray English leaks into the summary.
   function localizeSummary(): string {
+    if (isNeutralLow && !hasWarnings) {
+      return t.unverifiedSummary;
+    }
     const rawSummary = result.explanation.summary.trim();
+    if (verdictKey === "low" && hasWarnings) {
+      const fallback = isNeutralLow ? t.unverifiedWithWeakSummary : t.lowWithFlagsSummary;
+      if (!rawSummary || CONTRADICTORY_LOW_SUMMARY_RE.test(rawSummary)) {
+        return fallback;
+      }
+      if (
+        language !== "en" &&
+        (result.explanation.source === "template" ||
+          result.explanation.source === "template_fallback")
+      ) {
+        return fallback;
+      }
+      return rawSummary;
+    }
     if (!rawSummary) return t.verdictSentence[verdictKey];
     if (
       language === "en" ||
@@ -128,11 +183,12 @@ export function ResultView({
           ariaLabel={t.scoreAriaLabel(result.risk_score)}
           outOfLabel={t.scoreOutOf}
           resetKey={result.scan_id}
+          strokeColor={isNeutralLow ? "#475569" : undefined}
         />
 
         <div>
           <span className={style.badgeClass}>
-            <StatusIcon verdictKey={verdictKey} />
+            <StatusIcon verdictKey={verdictKey} isUnverified={isNeutralLow} />
             <span>{verdictLabel}</span>
           </span>
         </div>
@@ -166,13 +222,15 @@ export function ResultView({
           ))}
         </ol>
 
-        <div className="mt-4">
-          {verdictKey === "high" ? (
+        {verdictKey === "high" ? (
+          <div className="mt-4">
             <a href="tel:1930" className="btn-base btn-emergency w-full sm:w-auto">
               <PhoneIcon width={18} height={18} />
               <span>{t.nextStepsPrimary.high}</span>
             </a>
-          ) : (
+          </div>
+        ) : canReviewHighlights ? (
+          <div className="mt-4">
             <button
               type="button"
               onClick={scrollToChecked}
@@ -180,8 +238,8 @@ export function ResultView({
             >
               {t.readCheckedAction}
             </button>
-          )}
-        </div>
+          </div>
+        ) : null}
       </section>
 
       {/* 3. What you checked */}
@@ -197,18 +255,16 @@ export function ResultView({
         />
       </section>
 
-      {/* 4. Why this is risky */}
-      <section className="space-y-4" aria-labelledby="risky-heading">
-        <h2 id="risky-heading" className="h2-title">
-          {t.whyRiskyHeading}
-        </h2>
+      {/* 4. Why this is risky (hidden when there are no warning flags) */}
+      {warningFlags.length > 0 && (
+        <section className="space-y-4" aria-labelledby="risky-heading">
+          <h2 id="risky-heading" className="h2-title">
+            {t.whyRiskyHeading}
+          </h2>
 
-        {result.flags.length === 0 ? (
-          <p className="secondary-text m-0">{t.noFlagsNote}</p>
-        ) : (
           <ol className="list-none p-0 m-0 space-y-3">
-            {result.flags.map((flag, idx) => {
-              const num = idx + 1;
+            {warningFlags.map((flag, idx) => {
+              const num = hasMatches ? (flagNumberMap.get(flag.code) ?? idx + 1) : idx + 1;
               const copy = getFlagCopy(language, flag.code, flag.title);
               return (
                 <li
@@ -233,8 +289,38 @@ export function ResultView({
               );
             })}
           </ol>
-        )}
-      </section>
+        </section>
+      )}
+
+      {/* Calm neutral info card when domain is not on the verified list */}
+      {isUnverified && unverifiedFlag && (
+        <section className="space-y-3" aria-labelledby="unverified-info-heading">
+          <h2 id="unverified-info-heading" className="h2-title">
+            {t.unverifiedInfoHeading}
+          </h2>
+          <div
+            className="surface-card !p-4 flex items-start gap-3"
+            style={{
+              backgroundColor: "var(--unverified-bg)",
+              borderColor: "var(--unverified-border)",
+            }}
+          >
+            <InfoIcon
+              width={20}
+              height={20}
+              className="text-[var(--unverified)] shrink-0 mt-0.5"
+            />
+            <div className="min-w-0 space-y-1">
+              <h3 className="h3-title">
+                {getFlagCopy(language, unverifiedFlag.code, unverifiedFlag.title).title}
+              </h3>
+              <p className="text-[16px] text-[var(--ink)] m-0">
+                {getFlagCopy(language, unverifiedFlag.code, unverifiedFlag.title).detail}
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 5. Do not list (summary sits in verdict panel, next_steps in What to do next) */}
       <section className="space-y-3" aria-labelledby="do-not-heading">

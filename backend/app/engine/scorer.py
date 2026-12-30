@@ -29,6 +29,7 @@ FLAG_TITLES: dict[str, str] = {
     "URL_SUSPICIOUS_TLD": "Website uses a high-risk domain extension",
     "URL_SHORTENER": "Website uses a shortened link that hides the destination",
     "URL_NO_HTTPS": "Website does not use encrypted HTTPS",
+    "URL_UNVERIFIED_DOMAIN": "Website domain is not on our verified official list",
     "TEXT_URGENCY": "Message uses urgent or threatening language",
     "TEXT_ASKS_OTP_PIN": "Message asks for an OTP, PIN, or security code",
     "TEXT_ASKS_FEE": "Message asks for a fee or advance deposit",
@@ -146,13 +147,15 @@ def _score(raw: str, input_type: str, include_matches: bool) -> dict:
     if input_type == "upi_qr":
         flag_spans = inspect_upi_with_matches(cleaned, RULES, cleaned_spans)
     elif input_type == "url":
-        flag_spans = inspect_url_with_matches(cleaned, RULES, cleaned_spans)
+        flag_spans = inspect_url_with_matches(cleaned, RULES, cleaned_spans, raw_text=raw)
     else:
-        flag_spans = inspect_text_with_matches(cleaned, RULES, cleaned_spans)
+        flag_spans = inspect_text_with_matches(cleaned, RULES, cleaned_spans, raw_text=raw)
 
     weights = RULES["weights"]
     unique_codes = {code for code in flag_spans if code in weights}
-    if _combo_applies({c: flag_spans[c] for c in unique_codes}, RULES):
+    if _combo_applies(
+        {c: flag_spans[c] for c in unique_codes if weights[c] > 0}, RULES
+    ):
         unique_codes.add("COMBO_HIGH_RISK")
         flag_spans["COMBO_HIGH_RISK"] = []
 

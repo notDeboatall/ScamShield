@@ -51,6 +51,17 @@ _SCRIPT_PREFIXES = frozenset(
         "ASSAMESE",
     }
 )
+_CONFUSABLE_NAME_SUBSTRINGS = ("SMALL CAPITAL", "DOUBLE-STRUCK", "FRAKTUR")
+_CONFUSABLE_NAME_PREFIXES = (
+    "FULLWIDTH",
+    "MATHEMATICAL",
+    "MODIFIER LETTER",
+    "SUPERSCRIPT",
+    "SUBSCRIPT",
+    "TURNED ",
+    "REVERSED ",
+    "INVERTED ",
+)
 _SKELETON_BASE = str.maketrans({"0": "o", "1": "l", "|": "l", "5": "s"})
 _SKELETON_ALT_I = str.maketrans({"0": "o", "1": "i", "|": "l", "5": "s"})
 _SKIP_FUZZY_TOKENS = frozenset({"www", "delivery"})
@@ -81,19 +92,61 @@ def _char_script(ch: str) -> str | None:
     return prefix if prefix in _SCRIPT_PREFIXES else None
 
 
-def _has_mixed_scripts(host: str) -> bool:
-    """Return True if hostname mixes multiple distinct writing scripts."""
-    host_scripts: set[str] = set()
-    for label in host.split("."):
-        label_scripts: set[str] = set()
-        for ch in label:
-            script = _char_script(ch)
-            if script is not None:
-                label_scripts.add(script)
-                host_scripts.add(script)
-        if "LATIN" in label_scripts and len(label_scripts) > 1:
+def _is_allowed_accented_latin(cp: int) -> bool:
+    """Return True for genuine accented Latin letters (e.g. é, ü, ä, ö, ñ, ç, ø, ß, ł)."""
+    return (
+        0x00C0 <= cp <= 0x00D6
+        or 0x00D8 <= cp <= 0x00F6
+        or 0x00F8 <= cp <= 0x017F
+        or 0x1E00 <= cp <= 0x1EFF
+    )
+
+
+def _is_confusable_codepoint(ch: str) -> bool:
+    """Return True if ch is an invisible format char or confusable/look-alike Unicode char."""
+    cp = ord(ch)
+    if (0x61 <= cp <= 0x7A) or (0x41 <= cp <= 0x5A) or (0x30 <= cp <= 0x39) or cp == 0x2D:
+        return False
+    if unicodedata.category(ch) == "Cf":
+        return True
+    if _is_allowed_accented_latin(cp):
+        return False
+    if (
+        0x0250 <= cp <= 0x02AF  # IPA Extensions
+        or 0x1D00 <= cp <= 0x1DBF  # Phonetic Extensions & Supplement
+        or 0x2100 <= cp <= 0x214F  # Letterlike Symbols
+        or 0x2460 <= cp <= 0x24FF  # Enclosed Alphanumerics
+        or 0xA720 <= cp <= 0xA7FF  # Latin Extended-D
+    ):
+        return True
+    name = unicodedata.name(ch, "")
+    if not name:
+        return False
+    if any(sub in name for sub in _CONFUSABLE_NAME_SUBSTRINGS):
+        return True
+    if name.startswith(_CONFUSABLE_NAME_PREFIXES):
+        return True
+    return False
+
+
+def _label_has_homograph(label: str) -> bool:
+    """Return True if a single label mixes scripts or contains confusable/invisible chars."""
+    label_scripts: set[str] = set()
+    for ch in label:
+        if _is_confusable_codepoint(ch):
             return True
-    return len(host_scripts) > 1
+        script = _char_script(ch)
+        if script is not None:
+            label_scripts.add(script)
+    return len(label_scripts) > 1
+
+
+def _has_mixed_scripts(host: str) -> bool:
+    """Return True if any single hostname label mixes scripts or has confusable chars."""
+    for label in host.split("."):
+        if _label_has_homograph(label):
+            return True
+    return False
 
 
 def _extract_official_slds(official_domains: list[str]) -> set[str]:
@@ -296,10 +349,22 @@ def _find_substring_spans(
     return out
 
 
+def _expand_raw_host_span(raw_text: str, host_span: Span) -> Span:
+    """Expand host_span over immediately adjacent invisible format (Cf) characters."""
+    start, end = host_span
+    n = len(raw_text)
+    while start > 0 and unicodedata.category(raw_text[start - 1]) == "Cf":
+        start -= 1
+    while end < n and unicodedata.category(raw_text[end]) == "Cf":
+        end += 1
+    return (start, end)
+
+
 def inspect_url_with_matches(
     url: str,
     rules: dict,
     spans: list[Span] | None = None,
+    raw_text: str | None = None,
 ) -> dict[str, list[Span]]:
     """Return triggered URL flag codes mapped to original-text highlight spans."""
     raw_url = url or ""
@@ -366,12 +431,19 @@ def inspect_url_with_matches(
         pass
 
     punycode_spans: list[Span] = []
+    punycode_homograph = False
     label_pos = 0
     for label in host_lower.split("."):
         if label.startswith("xn--"):
             sp = span_for_slice(host_lower_spans, label_pos, label_pos + len(label))
             if sp is not None:
                 punycode_spans.append(sp)
+            try:
+                decoded_label = label.encode("ascii").decode("idna")
+            except (UnicodeError, ValueError):
+                decoded_label = ""
+            if decoded_label and _label_has_homograph(decoded_label):
+                punycode_homograph = True
         label_pos += len(label) + 1
     if punycode_spans:
         _add("URL_PUNYCODE", punycode_spans)
@@ -387,10 +459,34 @@ def inspect_url_with_matches(
             sp = span_for_slice(host_lower_spans, tld_start, len(host_lower))
             _add("URL_SUSPICIOUS_TLD", [sp] if sp is not None else [])
 
-    if not is_ip and _has_mixed_scripts(host_lower):
-        _add("URL_HOMOGRAPH", [host_full_span] if host_full_span is not None else [])
+    raw_host_homograph = False
+    homograph_span = host_full_span
+    if not is_ip and host_full_span is not None and raw_text is not None:
+        raw_span = _expand_raw_host_span(raw_text, host_full_span)
+        if 0 <= raw_span[0] < raw_span[1] <= len(raw_text):
+            orig_host = raw_text[raw_span[0] : raw_span[1]]
+            if _has_mixed_scripts(orig_host):
+                raw_host_homograph = True
+                homograph_span = raw_span
 
-    if not is_official_domain(host, rules.get("official_domains", [])):
+    if not is_ip and (
+        raw_host_homograph
+        or punycode_homograph
+        or _has_mixed_scripts(host_text)
+        or _has_mixed_scripts(host_lower)
+    ):
+        _add("URL_HOMOGRAPH", [homograph_span] if homograph_span is not None else [])
+
+    is_official = is_official_domain(host, rules.get("official_domains", []))
+    if raw_host_homograph or not is_official:
+        if not is_ip:
+            _add(
+                "URL_UNVERIFIED_DOMAIN",
+                [homograph_span if raw_host_homograph else host_full_span]
+                if (homograph_span if raw_host_homograph else host_full_span) is not None
+                else [],
+            )
+    if not is_official:
         brands = [b.lower() for b in rules.get("brands", [])]
         official_domains = rules.get("official_domains", [])
         official_slds = _extract_official_slds(official_domains)
